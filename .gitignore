@@ -1,0 +1,14 @@
+# Backend
+backend/.env
+**/.env
+backend/users_config.json
+backend/feeds_config.json
+backend/session_*
+backend/__pycache__/
+backend/*.session
+backend/*.session-journal
+# Frontend
+frontend/.env.local
+frontend/.next/
+frontend/node_modules/
+vk-rss-proxy

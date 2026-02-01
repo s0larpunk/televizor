@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Televizor 📺</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#0d1117',
+                            surface: '#161b22',
+                            primary: '#4f46e5', // Indigo-600
+                            accent: '#6366f1', // Indigo-500
+                            glass: 'rgba(22, 27, 34, 0.7)',
+                            glassBorder: 'rgba(255, 255, 255, 0.1)',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.5s ease-out forwards',
+                        'slide-out': 'slideOut 0.5s ease-in forwards',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { transform: 'translateX(100%)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        slideOut: {
+                            '0%': { transform: 'translateX(0)', opacity: '1' },
+                            '100%': { transform: 'translateX(-100%)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #ffffff;
+            overflow-x: hidden;
+            /* Prevent horizontal scroll during transitions */
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-high {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Scrollbar Hiding for Clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Phone Silhouette */
+        .phone-frame {
+            box-shadow: 0 0 0 12px #333, 0 0 0 14px #555, 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 24px;
+            background: #333;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 100;
+        }
+
+        /* Promo Animations */
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+
+        .animate-scroll-vertical {
+            animation: scrollUp 20s linear infinite;
+        }
+
+        .pulse-red {
+            animation: pulseRed 4s ease-in-out infinite;
+        }
+
+        /* Staggered Entry for Order Items */
+        @keyframes slideInRightFade {
+            0% {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .animate-stagger-1 {
+            animation: slideInRightFade 0.6s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .animate-stagger-2 {
+            animation: slideInRightFade 0.6s ease-out 0.4s forwards;
+            opacity: 0;
+        }
+
+        .animate-stagger-3 {
+            animation: slideInRightFade 0.6s ease-out 0.6s forwards;
+            opacity: 0;
+        }
+
+        .animate-stagger-4 {
+            animation: slideInRightFade 0.6s ease-out 0.8s forwards;
+            opacity: 0;
+        }
+
+        /* Ensure initial state is hidden and scaled down */
+        .animate-fade-in-up {
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+        }
+
+        /* Only animate when parent has .animate-active class */
+        /* Using ID selector for higher specificity to override any conflicting styles */
+        #promo-order.animate-active .animate-fade-in-up {
+            animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Granular Stagger Delays (Extended) */
+        .delay-200 {
+            animation-delay: 200ms;
+        }
+
+        .delay-400 {
+            animation-delay: 400ms;
+        }
+
+        .delay-600 {
+            animation-delay: 600ms;
+        }
+
+        .delay-800 {
+            animation-delay: 800ms;
+        }
+
+        .delay-1000 {
+            animation-delay: 1000ms;
+        }
+
+        .delay-1200 {
+            animation-delay: 1200ms;
+        }
+
+        .delay-1400 {
+            animation-delay: 1400ms;
+        }
+
+        .delay-1600 {
+            animation-delay: 1600ms;
+        }
+
+        .delay-1800 {
+            animation-delay: 1800ms;
+        }
+
+        .delay-2000 {
+            animation-delay: 2000ms;
+        }
+
+        .delay-2200 {
+            animation-delay: 2200ms;
+        }
+
+        .delay-2500 {
+            animation-delay: 2500ms;
+        }
+
+        .delay-500 {
+            animation-delay: 500ms;
+        }
+
+        .delay-600 {
+            animation-delay: 600ms;
+        }
+
+        .delay-700 {
+            animation-delay: 700ms;
+        }
+
+        .delay-800 {
+            animation-delay: 800ms;
+        }
+
+        .delay-900 {
+            animation-delay: 900ms;
+        }
+
+        .delay-1000 {
+            animation-delay: 1000ms;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes pulseRed {
+
+            0%,
+            100% {
+                background-color: rgba(220, 38, 38, 0.1);
+            }
+
+            /* Red-600 low opacity */
+            50% {
+                background-color: rgba(220, 38, 38, 0.25);
+            }
+        }
+
+        /* Finger Tap Animation */
+        @keyframes tap {
+            0% {
+                transform: rotate(180deg) scale(1);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+                transform: rotate(180deg) scale(1.1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(0.9);
+            }
+
+            80% {
+                transform: rotate(180deg) scale(0.9);
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotate(180deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Ripple effect needs to be centered on the tap */
+        @keyframes ripple {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(3);
+                opacity: 0;
+            }
+        }
+
+        .animate-tap {
+            animation: tap 1.5s ease-in-out forwards;
+        }
+
+        .animate-ripple {
+            animation: ripple 0.6s ease-out forwards;
+            top: 50%;
+            left: 50%;
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col items-center justify-center relative select-none bg-[#050505]">
+
+    <!-- App Container wrapped in Phone Silhouette -->
+    <div id="app" class="w-full max-w-[375px] h-[812px] relative overflow-hidden bg-brand-bg phone-frame">
+
+        <!-- ======================= 
+             VIEW: PROMO ANIMATION 
+             ======================= -->
+        <section id="view-promo" class="absolute inset-0 w-full h-full flex flex-col z-20 overflow-hidden bg-brand-bg">
+
+            <!-- STATE: CHAOS (Red, noisy, overwhelming) -->
+            <div id="promo-chaos"
+                class="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-700">
+                <!-- Pulsating Background -->
+                <div class="absolute inset-0 pulse-red z-0"></div>
+
+                <!-- Floating/Scrolling Chat List (Visual Noise) -->
+                <div class="absolute inset-0 overflow-hidden opacity-50 z-10 pointer-events-none mask-gradient">
+                    <div class="w-full px-4 animate-scroll-vertical flex flex-col gap-3" id="chaos-list-container">
+                        <!-- JS generates items here -->
+                    </div>
+                </div>
+
+                <!-- Content Overlay -->
+                <div
+                    class="z-20 flex flex-col items-center text-center p-6 glass-high rounded-2xl mx-4 shadow-2xl border border-red-500/30">
+                    <div class="text-6xl mb-4 animate-bounce">🤯</div>
+                    <h1 class="text-3xl font-bold mb-2 text-white">Telegram Chaos?</h1>
+                    <p class="text-gray-300 mb-6 text-sm">Tooo many channels. Too much noise. <br>Stop scrolling
+                        endlessly.</p>
+
+                    <div class="relative inline-block">
+                        <button id="structure-btn" onclick="startTransition()"
+                            class="group relative px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-full shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all transform hover:scale-105 active:scale-95 z-50 overflow-hidden">
+                            Structure Your Feed
+                            <span
+                                class="absolute inset-0 rounded-full ring-2 ring-white/20 animate-ping opacity-30"></span>
+                        </button>
+
+                        <!-- Tap Simulation Elements (moved outside to prevent layout issues) -->
+                        <div id="simulated-finger"
+                            class="absolute top-1/2 left-1/2 -ml-3 mt-4 text-4xl pointer-events-none opacity-0 z-50 transition-opacity transform origin-center">
+                            👇
+                        </div>
+                        <div id="simulated-ripple"
+                            class="absolute top-1/2 left-1/2 w-10 h-10 bg-white/50 rounded-full opacity-0 pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATE: ORDER (Clean, Blue, Organized) -->
+            <div id="promo-order"
+                class="absolute inset-0 flex flex-col items-center justify-center bg-brand-bg translate-x-full transition-transform duration-700 z-30">
+                <!-- Background Glow -->
+                <div class="absolute inset-0 bg-gradient-to-b from-brand-primary/20 to-transparent pointer-events-none">
+                </div>
+
+                <div class="z-40 text-center mt-4 p-8 w-full max-w-sm flex flex-col h-full justify-center">
+                    <div class="flex-1 flex flex-col items-center justify-center pt-8">
+
+                        <!-- Logo & Title -->
+                        <div class="animate-fade-in-up delay-200">
+                            <div class="text-6xl mb-6 animate-pulse drop-shadow-[0_0_20px_rgba(99,102,241,0.6)]">📺
+                            </div>
+                        </div>
+                        <div class="animate-fade-in-up delay-400">
+                            <h1 class="text-5xl font-extrabold mb-6 text-white tracking-tight drop-shadow-xl">Televizor
+                            </h1>
+                        </div>
+
+                        <!-- Value Props (Icons) - Staggered Individually -->
+                        <div class="grid grid-cols-3 w-full gap-8 mb-10 text-center">
+                            <div class="flex flex-col items-center gap-2 animate-fade-in-up delay-600">
+                                <div
+                                    class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center text-2xl border border-white/5 backdrop-blur-sm shadow-inner mx-auto">
+                                    ⏳
+                                </div>
+                                <span class="text-m font-bold tracking-wide block">Chronological</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-2 animate-fade-in-up delay-800">
+                                <div
+                                    class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center text-2xl border border-white/5 backdrop-blur-sm shadow-inner mx-auto">
+                                    🤖
+                                </div>
+                                <span class="text-m font-bold tracking-wide block">No Algos</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-2 animate-fade-in-up delay-1000">
+                                <div
+                                    class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center text-2xl border border-white/5 backdrop-blur-sm shadow-inner mx-auto">
+                                    ☝️
+                                </div>
+                                <span class="text-m font-bold tracking-wide block">One Feed</span>
+                            </div>
+                        </div>
+
+                        <!-- Clean Feed Visualization (Stacked) -->
+                        <div class="w-full space-y-4 mb-8">
+                            <!-- Item 1 -->
+                            <div class="animate-fade-in-up delay-1200">
+                                <div
+                                    class="flex items-center gap-4 p-4 bg-brand-surface/90 border border-brand-glassBorder rounded-2xl glass shadow-lg hover:bg-brand-surface transition-colors transform hover:scale-[1.02]">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-sm shadow-[0_0_10px_rgba(59,130,246,0.3)]">
+                                        🌍</div>
+                                    <div class="text-left flex-1">
+                                        <div class="text-sm font-bold text-gray-100">Global News</div>
+                                        <div class="text-xs text-gray-400">Aggregated from 12 channels</div>
+                                    </div>
+                                    <div
+                                        class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Item 2 -->
+                            <div class="animate-fade-in-up delay-1400">
+                                <div
+                                    class="flex items-center gap-4 p-4 bg-brand-surface/90 border border-brand-glassBorder rounded-2xl glass shadow-lg hover:bg-brand-surface transition-colors transform hover:scale-[1.02]">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-sm shadow-[0_0_10px_rgba(34,197,94,0.3)]">
+                                        💸</div>
+                                    <div class="text-left flex-1">
+                                        <div class="text-sm font-bold text-gray-100">Crypto Alpha</div>
+                                        <div class="text-xs text-gray-400">Aggregated from 5 sources</div>
+                                    </div>
+                                    <div
+                                        class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Item 3 -->
+                            <div class="animate-fade-in-up delay-1600">
+                                <div
+                                    class="flex items-center gap-4 p-4 bg-brand-surface/90 border border-brand-glassBorder rounded-2xl glass shadow-lg hover:bg-brand-surface transition-colors opacity-80 transform hover:scale-[1.02]">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-sm shadow-[0_0_10px_rgba(168,85,247,0.3)]">
+                                        🎨</div>
+                                    <div class="text-left flex-1">
+                                        <div class="text-sm font-bold text-gray-100">Design Daily</div>
+                                        <div class="text-xs text-gray-400">Aggregated from 8 sources</div>
+                                    </div>
+                                    <div
+                                        class="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Referral Promo -->
+                        <div class="animate-fade-in-up delay-1800 w-full">
+                            <div
+                                class="bg-indigo-900/40 border border-indigo-500/40 rounded-xl p-4 mb-6 w-full backdrop-blur-md shadow-[0_0_20px_rgba(79,70,229,0.15)]">
+                                <p class="text-sm text-indigo-200 font-bold mb-1">🎁 Referral Program</p>
+                                <p class="text-xs text-gray-300">Invite friends & get free months!</p>
+                                <a href="https://televizor.com" target="_blank"
+                                    class="text-xs text-brand-accent hover:text-white underline mt-2 block font-medium">Visit
+                                    televizor.com</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================= 
+             VIEW: AUTHENTICATION 
+             ======================= -->
+        <section id="view-auth"
+            class="absolute inset-0 w-full h-full z-10 hidden flex-col items-center justify-center bg-brand-bg p-6">
+            <div
+                class="w-full max-w-sm p-8 glass rounded-2xl border border-brand-glassBorder shadow-2xl animate-slide-in">
+                <div class="text-center mb-8">
+                    <div class="text-5xl mb-4">📺</div>
+                    <h2 class="text-2xl font-bold text-white">Connect Telegram</h2>
+                    <p class="text-sm text-gray-400 mt-2">Enter your API credentials to start aggregating.</p>
+                </div>
+
+                <form onsubmit="handleTelegramLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1 uppercase tracking-wider">API
+                            ID</label>
+                        <input type="text" placeholder="12345678"
+                            class="w-full bg-brand-bg/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all placeholder-gray-600"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1 uppercase tracking-wider">API
+                            Hash</label>
+                        <input type="password" placeholder="••••••••••••••••"
+                            class="w-full bg-brand-bg/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all placeholder-gray-600"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1 uppercase tracking-wider">Phone
+                            Number</label>
+                        <input type="tel" placeholder="+1 234 567 8900"
+                            class="w-full bg-brand-bg/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all placeholder-gray-600"
+                            required>
+                    </div>
+
+                    <button type="submit" id="login-btn"
+                        class="w-full bg-brand-primary hover:bg-brand-accent text-white font-bold py-3.5 rounded-xl shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] mt-4 flex items-center justify-center gap-2">
+                        <span>Log in with Telegram</span>
+                        <svg id="login-spinner" class="animate-spin h-5 w-5 text-white hidden"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-xs text-gray-500">
+                    <p>Don't have an API ID? <a href="#" class="text-brand-primary hover:underline">Get one here</a></p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================= 
+             VIEW: DASHBOARD 
+             ======================= -->
+        <section id="view-dashboard"
+            class="absolute inset-0 w-full h-full z-0 hidden flex-col bg-brand-bg transition-opacity duration-300">
+
+            <!-- Sticky Header -->
+            <header class="w-full glass-high z-40 px-6 py-4 flex items-center justify-between sticky top-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📺</span>
+                    <h1 class="font-bold text-lg tracking-tight">Televizor</h1>
+                </div>
+                <!-- Referral Button (Simple Icon for mobile space) -->
+                <button
+                    class="p-2 bg-brand-primary/20 hover:bg-brand-primary/40 rounded-full text-brand-primary transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7">
+                        </path>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-6 pb-20 no-scrollbar">
+
+                <!-- Referral & Stats Card -->
+                <div
+                    class="w-full p-5 glass rounded-2xl border border-brand-glassBorder relative overflow-hidden group">
+                    <div
+                        class="absolute -right-4 -top-4 w-24 h-24 bg-brand-primary/30 blur-3xl rounded-full pointer-events-none group-hover:bg-brand-primary/40 transition-all">
+                    </div>
+
+                    <h3 class="font-bold text-lg mb-1">Give a Discount</h3>
+                    <p class="text-xs text-brand-accent mb-4 font-semibold uppercase tracking-wide">Get a Free Month</p>
+
+                    <div class="flex items-center gap-2 mb-4">
+                        <div
+                            class="flex-1 bg-brand-bg/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-gray-300 font-mono truncate">
+                            televizor.com/signup?ref=TELE88
+                        </div>
+                        <button class="bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 01-2-2V4a2 2 0 00-2-2h14a2 2 0 002 2v1">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 border-t border-white/5 pt-4">
+                        <div class="text-center">
+                            <div class="text-sm font-bold text-white">2</div>
+                            <div class="text-[10px] text-gray-400 uppercase">Feeds</div>
+                        </div>
+                        <div class="text-center border-l border-white/5">
+                            <div class="text-sm font-bold text-white">15</div>
+                            <div class="text-[10px] text-gray-400 uppercase">Channels</div>
+                        </div>
+                        <div class="text-center border-l border-white/5">
+                            <div class="text-sm font-bold text-green-400">Active</div>
+                            <div class="text-[10px] text-gray-400 uppercase">Status</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Feeds Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold">My Feeds</h2>
+                        <span class="text-xs text-gray-500">Next renewal: Dec 24</span>
+                    </div>
+
+                    <div id="feed-list" class="space-y-4">
+                        <!-- Feeds injected by JS -->
+                    </div>
+
+                    <!-- Add Feed Form -->
+                    <div
+                        class="mt-4 p-4 rounded-xl border border-dashed border-gray-700 bg-white/5 hover:bg-white/10 transition-colors">
+                        <div class="flex gap-2">
+                            <input type="text" id="new-feed-name" placeholder="New Feed Name..."
+                                class="flex-1 bg-transparent border-none focus:ring-0 text-sm placeholder-gray-500 text-white">
+                            <button onclick="addNewFeed()"
+                                class="bg-brand-primary hover:bg-brand-accent text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // State Management
+        const state = {
+            currentView: 'promo', // 'promo' | 'auth' | 'dashboard'
+            user: null,
+            feeds: [
+                { id: 1, name: 'Tech News Daily', sourceCount: 12, dest: 'My Tech Feed' },
+                { id: 2, name: 'Crypto Alerts', sourceCount: 5, dest: 'Crypto Alpha' }
+            ]
+        };
+
+        // DOM Elements
+        const views = {
+            promo: document.getElementById('view-promo'),
+            auth: document.getElementById('view-auth'),
+            dashboard: document.getElementById('view-dashboard')
+        };
+
+        // Navigation / Router
+        function navigateTo(viewName) {
+            console.log(`Navigating to: ${viewName}`);
+
+            // 1. Hide all views
+            Object.values(views).forEach(el => {
+                if (!el) return;
+                el.classList.add('hidden');
+                el.classList.remove('flex'); // Remove flex layout when hidden
+            });
+
+            // 2. Show target view
+            const target = views[viewName];
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex'); // Restore flex layout
+
+                // Optional: specialized entry animations could go here
+                state.currentView = viewName;
+            }
+        }
+
+        // Initializer
+        function init() {
+            console.log("Televizor App Initialized 📺");
+            generateChaosItems();
+            renderFeeds(); // Initial Render
+            navigateTo('promo');
+
+            // Auto Transition Sequence
+            setTimeout(simulateClickEffect, 2500); // Wait 2.5s before acting
+        }
+
+        function simulateClickEffect() {
+            if (state.currentView !== 'promo') return;
+
+            const finger = document.getElementById('simulated-finger');
+            const ripple = document.getElementById('simulated-ripple');
+            const btn = document.getElementById('structure-btn');
+
+            // 1. Show finger and tap
+            finger.classList.add('animate-tap');
+
+            // 2. Trigger ripple & button press effect at the "hit" moment (approx 50% of tap animation)
+            setTimeout(() => {
+                ripple.classList.add('animate-ripple');
+                btn.classList.add('scale-95'); // Simulate active state
+
+                // 3. Trigger actual transition
+                setTimeout(() => {
+                    btn.classList.remove('scale-95');
+                    startTransition();
+                }, 200); // Short hold
+
+            }, 750); // Matches halfway through 1.5s tap animation
+        }
+
+        /* ... Promo Logic ... */
+
+        /* ... Auth Logic ... */
+
+        // ==========================================
+        // DASHBOARD / FEED LOGIC
+        // ==========================================
+
+        function renderFeeds() {
+            const container = document.getElementById('feed-list');
+            if (!container) return;
+
+            container.innerHTML = state.feeds.map(feed => `
+                <div class="glass p-4 rounded-xl group hover:border-brand-primary/50 transition-colors relative">
+                    <button onclick="deleteFeed(${feed.id})" class="absolute top-2 right-2 p-1.5 text-gray-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-primary to-purple-600 flex items-center justify-center text-lg shadow-lg">
+                            📺
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white text-sm">${feed.name}</h4>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-gray-300">${feed.dest}</span>
+                                <span class="text-[10px] text-gray-500">• ${feed.sourceCount} Sources</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addNewFeed() {
+            const input = document.getElementById('new-feed-name');
+            const name = input.value.trim();
+
+            if (!name) return;
+
+            const newId = state.feeds.length > 0 ? Math.max(...state.feeds.map(f => f.id)) + 1 : 1;
+
+            state.feeds.push({
+                id: newId,
+                name: name,
+                sourceCount: 0,
+                dest: 'New Channel'
+            });
+
+            input.value = ''; // Reset input
+            renderFeeds();
+        }
+
+        function deleteFeed(id) {
+            state.feeds = state.feeds.filter(f => f.id !== id);
+            renderFeeds();
+        }
+
+        // ==========================================
+        // PROMO LOGIC
+        // ==========================================
+
+        function generateChaosItems() {
+            const container = document.getElementById('chaos-list-container');
+            const items = [
+                "Crypto Moon 🚀", "Breaking News 🚨", "Cat Videos 🐱", "Stock Tips 📉",
+                "Memes 101 😂", "Politics Now 🏛️", "Tech Leaks 📱", "Cooking 101 🍳",
+                "Travel Deals ✈️", "Fitness Guru 💪", "Daily Motivation ☀️", "Gaming News 🎮"
+            ];
+
+            // Double the list for seamless scrolling
+            const fullList = [...items, ...items, ...items, ...items];
+
+            container.innerHTML = fullList.map(text => `
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-800/40 border border-white/5 blur-[1px]">
+                    <div class="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center text-xs">🔔</div>
+                    <div class="flex-1">
+                        <div class="text-xs text-gray-300 font-mono">${text}</div>
+                        <div class="h-1.5 w-1/2 bg-gray-700 rounded mt-1"></div>
+                    </div>
+                    <div class="text-xs text-red-400 font-bold">+99</div>
+                </div>
+            `).join('');
+        }
+
+        function startTransition() {
+            const chaosView = document.getElementById('promo-chaos');
+            const orderView = document.getElementById('promo-order');
+
+            // Slide Chaos Out (Opacity fade optional)
+            chaosView.style.transform = 'translateX(-100%)';
+            chaosView.classList.add('opacity-0');
+
+            // Slide Order In
+            orderView.classList.remove('translate-x-full');
+            orderView.classList.add('translate-x-0');
+
+            // Trigger animations ONLY after the slide transition finishes
+            function onTransitionEnd(e) {
+                // Ensure we are listening to the orderView's transform transition, not children
+                if (e.target !== orderView || e.propertyName !== 'transform') return;
+
+                orderView.classList.add('animate-active');
+                orderView.removeEventListener('transitionend', onTransitionEnd);
+            }
+
+            orderView.addEventListener('transitionend', onTransitionEnd);
+        }
+
+        function restartPromo() {
+            const chaosView = document.getElementById('promo-chaos');
+            const orderView = document.getElementById('promo-order');
+
+            // Reset
+            chaosView.style.transform = 'translateX(0)';
+            chaosView.classList.remove('opacity-0');
+
+            orderView.classList.add('translate-x-full');
+            orderView.classList.remove('translate-x-0');
+
+            // Remove animation trigger class
+            orderView.classList.remove('animate-active');
+        }
+
+        // ==========================================
+        // AUTH LOGIC
+        // ==========================================
+
+        function handleTelegramLogin(event) {
+            event.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const spinner = document.getElementById('login-spinner');
+            const btnText = btn.querySelector('span');
+
+            // Simulate Loading State
+            btn.disabled = true;
+            btnText.textContent = "Authenticating...";
+            spinner.classList.remove('hidden');
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            // Mock Delay -> Success
+            setTimeout(() => {
+                navigateTo('dashboard');
+                // Reset form state for demo re-use
+                btn.disabled = false;
+                btnText.textContent = "Log in with Telegram";
+                spinner.classList.add('hidden');
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }, 1500);
+        }
+
+        // Run App
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+
+</html>

@@ -1,0 +1,1001 @@
+2025-12-29T11:52:32.419664082Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:52:32.419668182Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:32.419671997Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:52:32.419679748Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:52:32.419683399Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:52:32.419687203Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:52:32.419691062Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:52:32.419695596Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:52:32.419700174Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:52:32.419705528Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:52:32.419711167Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:52:32.419717175Z [err]      self.init_app(app)
+2025-12-29T11:52:32.419723726Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:52:32.419730430Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:52:32.419736703Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:52:32.419745661Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:32.419749925Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:52:32.419802431Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:52:32.419808009Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:32.419813438Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:52:32.419818756Z [err]      return create_engine(url, **options)
+2025-12-29T11:52:32.419824298Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:52:32.419830005Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:52:32.419835426Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:52:32.419844270Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:52:32.419849975Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:52:32.419856200Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:52:32.419862359Z [err]      import psycopg2
+2025-12-29T11:52:32.419868384Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:52:32.419875586Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:52:32.419881616Z [err]      ...<10 lines>...
+2025-12-29T11:52:32.419887664Z [err]      )
+2025-12-29T11:52:32.419893574Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:52:32.419899384Z [err]  [2025-12-29 11:52:31 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:52:32.419906134Z [err]  [2025-12-29 11:52:31 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:52:32.419911615Z [err]  [2025-12-29 11:52:31 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:52:32.420487868Z [err]  [2025-12-29 11:52:31 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:52:33.364452910Z [err]  [2025-12-29 11:52:33 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:52:33.364458202Z [err]  [2025-12-29 11:52:33 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:52:33.364463734Z [err]  [2025-12-29 11:52:33 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:52:33.364469395Z [err]  [2025-12-29 11:52:33 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:52:34.314039420Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:52:34.314053975Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:52:34.314064789Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:52:34.314074891Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:52:34.314082860Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:52:34.314090661Z [err]      self.callable = self.load()
+2025-12-29T11:52:34.314090785Z [err]  [2025-12-29 11:52:34 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:52:34.314099019Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:52:34.314099063Z [err]  Traceback (most recent call last):
+2025-12-29T11:52:34.314106396Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:52:34.314107410Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:52:34.314112843Z [err]      worker.init_process()
+2025-12-29T11:52:34.314117103Z [err]      return self.load_wsgiapp()
+2025-12-29T11:52:34.314119606Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:34.314124231Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:34.314131525Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:52:34.314136564Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:52:34.314141298Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:52:34.314141612Z [err]      self.load_wsgi()
+2025-12-29T11:52:34.314147229Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:52:34.314150673Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:52:34.317483323Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:52:34.317487602Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:52:34.317496089Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:52:34.317508114Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:34.317516175Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:52:34.317522447Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:52:34.317527736Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:52:34.317533563Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:52:34.317538864Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:52:34.317544615Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:52:34.317550733Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:52:34.317577911Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:52:34.317584774Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:52:34.317590574Z [err]      self.init_app(app)
+2025-12-29T11:52:34.317596587Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:52:34.317602363Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:52:34.317608153Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:52:34.317614227Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:34.317621310Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:52:34.318390813Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:52:34.318396749Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:52:34.318401314Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:52:34.318405750Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:52:34.318409992Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:52:34.318414621Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:52:34.318419412Z [err]      import psycopg2
+2025-12-29T11:52:34.318423504Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:52:34.318424082Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:52:34.318429100Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:52:34.318432970Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:34.318434841Z [err]      ...<10 lines>...
+2025-12-29T11:52:34.318440428Z [err]      )
+2025-12-29T11:52:34.318441136Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:52:34.318445410Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:52:34.318451218Z [err]      return create_engine(url, **options)
+2025-12-29T11:52:34.318451958Z [err]  [2025-12-29 11:52:34 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:52:34.318456376Z [err]  [2025-12-29 11:52:34 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:52:34.318460486Z [err]  [2025-12-29 11:52:34 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:52:34.319884308Z [err]  [2025-12-29 11:52:34 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:52:34.504204526Z [err]  2025-12-29 11:52:27.354 UTC [27] LOG:  checkpoint starting: time
+2025-12-29T11:52:34.504209201Z [err]  2025-12-29 11:52:28.188 UTC [27] LOG:  checkpoint complete: wrote 9 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.813 s, sync=0.003 s, total=0.835 s; sync files=6, longest=0.003 s, average=0.001 s; distance=39 kB, estimate=39 kB; lsn=0/AF9FFA8, redo lsn=0/AF9FF50
+2025-12-29T11:52:36.509930804Z [err]  [2025-12-29 11:52:35 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:52:36.509935707Z [err]  [2025-12-29 11:52:35 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:52:36.509941089Z [err]  [2025-12-29 11:52:35 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:52:36.509946441Z [err]  [2025-12-29 11:52:35 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:52:36.673373901Z [err]      self.callable = self.load()
+2025-12-29T11:52:36.673390457Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:52:36.673401411Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:52:36.673408648Z [err]      return self.load_wsgiapp()
+2025-12-29T11:52:36.673408663Z [err]  [2025-12-29 11:52:36 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:52:36.673418710Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:36.673432976Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:52:36.673433221Z [err]  Traceback (most recent call last):
+2025-12-29T11:52:36.673449765Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:52:36.673449896Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:52:36.673461164Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:52:36.673473156Z [err]      worker.init_process()
+2025-12-29T11:52:36.673473404Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:52:36.673487096Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:36.673497886Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:52:36.673507201Z [err]      self.load_wsgi()
+2025-12-29T11:52:36.673514769Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:52:36.673523786Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:52:36.673533669Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:52:36.673548464Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:52:36.673554009Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:52:36.675609124Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:52:36.675624173Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:52:36.675632506Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:52:36.675640415Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:36.675646352Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:52:36.675653431Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:52:36.675659789Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:52:36.675666969Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:52:36.675674892Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:52:36.675681855Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:52:36.675690535Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:52:36.675698382Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:52:36.675706169Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:52:36.675713259Z [err]      self.init_app(app)
+2025-12-29T11:52:36.675719655Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:52:36.675724870Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:52:36.675730247Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:52:36.675735623Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:36.675740715Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:52:36.679793614Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:52:36.679794082Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:52:36.679806585Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:36.679808613Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:52:36.679816016Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:52:36.679819552Z [err]      ...<10 lines>...
+2025-12-29T11:52:36.679825190Z [err]      )
+2025-12-29T11:52:36.679831721Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:52:36.679838691Z [err]  [2025-12-29 11:52:36 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:52:36.679841490Z [err]      return create_engine(url, **options)
+2025-12-29T11:52:36.679848627Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:52:36.679854719Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:52:36.679860938Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:52:36.679866348Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:52:36.679871378Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:52:36.679879872Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:52:36.679885858Z [err]      import psycopg2
+2025-12-29T11:52:37.368202134Z [err]  [2025-12-29 11:52:36 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:52:37.368207875Z [err]  [2025-12-29 11:52:36 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:52:37.368213436Z [err]  [2025-12-29 11:52:36 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:52:38.477011825Z [err]  [2025-12-29 11:52:38 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:52:38.479200217Z [err]  [2025-12-29 11:52:38 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:52:38.479208663Z [err]  [2025-12-29 11:52:38 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:52:38.480995079Z [err]  [2025-12-29 11:52:38 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:52:39.327005737Z [err]      return self.load_wsgiapp()
+2025-12-29T11:52:39.327009531Z [err]      self.load_wsgi()
+2025-12-29T11:52:39.327015606Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:39.327018431Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:52:39.327022422Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:52:39.327025645Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:52:39.327028431Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:52:39.327031129Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:52:39.327034947Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:52:39.327040203Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:52:39.327052870Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:52:39.327058189Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:52:39.327063233Z [err]  [2025-12-29 11:52:39 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:52:39.327064831Z [err]      self.callable = self.load()
+2025-12-29T11:52:39.327068656Z [err]  Traceback (most recent call last):
+2025-12-29T11:52:39.327072716Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:52:39.327074658Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:52:39.327080147Z [err]      worker.init_process()
+2025-12-29T11:52:39.327081052Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:52:39.327085366Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:39.327089681Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:52:39.330752458Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:52:39.330756489Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:52:39.330764956Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:52:39.330769319Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:39.330773509Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:52:39.330777963Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:52:39.330782138Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:52:39.330786579Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:52:39.330790306Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:52:39.330794370Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:52:39.330798896Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:52:39.330803435Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:52:39.330807505Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:52:39.330811726Z [err]      self.init_app(app)
+2025-12-29T11:52:39.330815873Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:52:39.330819892Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:52:39.330823863Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:52:39.330827951Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:39.330831597Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:52:39.330898112Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:52:39.330904377Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:39.330910152Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:52:39.330916152Z [err]      return create_engine(url, **options)
+2025-12-29T11:52:39.330922707Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:52:39.330927426Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:52:39.330934010Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:52:39.330939164Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:52:39.330943311Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:52:39.330947347Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:52:39.330951722Z [err]      import psycopg2
+2025-12-29T11:52:39.330962714Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:52:39.330967200Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:52:39.330972558Z [err]      ...<10 lines>...
+2025-12-29T11:52:39.330979409Z [err]      )
+2025-12-29T11:52:39.330983559Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:52:39.330988790Z [err]  [2025-12-29 11:52:39 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:52:39.443104286Z [err]  [2025-12-29 11:52:39 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:52:39.443110846Z [err]  [2025-12-29 11:52:39 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:52:39.443117222Z [err]  [2025-12-29 11:52:39 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:52:41.302377874Z [err]  [2025-12-29 11:52:40 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:52:41.302390815Z [err]  [2025-12-29 11:52:40 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:52:41.302474127Z [err]  [2025-12-29 11:52:40 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:52:41.302480262Z [err]  [2025-12-29 11:52:40 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:52:41.507566077Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:52:41.507574966Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:52:41.507581580Z [err]      return self.load_wsgiapp()
+2025-12-29T11:52:41.507586222Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:41.507591405Z [err]  [2025-12-29 11:52:41 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:52:41.507591763Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:52:41.507597124Z [err]  Traceback (most recent call last):
+2025-12-29T11:52:41.507601333Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:52:41.507602819Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:52:41.507606525Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:52:41.507608524Z [err]      worker.init_process()
+2025-12-29T11:52:41.507614447Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:52:41.507617239Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:52:41.507620712Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:52:41.507626903Z [err]      self.load_wsgi()
+2025-12-29T11:52:41.507631158Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:52:41.507634978Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:52:41.507639406Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:52:41.507643281Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:52:41.507647161Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:52:41.507650827Z [err]      self.callable = self.load()
+2025-12-29T11:52:41.508779427Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:52:41.508787323Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:52:41.508793321Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:52:41.508793451Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:41.508799504Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:52:41.508801078Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:52:41.508804362Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:52:41.508808652Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:41.508813090Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:52:41.508817368Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:52:41.508821249Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:52:41.508825770Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:52:41.508829787Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:52:41.508833675Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:52:41.508837650Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:52:41.508841908Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:52:41.508845702Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:52:41.508849516Z [err]      self.init_app(app)
+2025-12-29T11:52:41.508853743Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:52:41.510380209Z [err]      import psycopg2
+2025-12-29T11:52:41.510389262Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:52:41.510396742Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:52:41.510397852Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:52:41.510405840Z [err]      ...<10 lines>...
+2025-12-29T11:52:41.510405973Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:52:41.510414302Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:52:41.510417222Z [err]      )
+2025-12-29T11:52:41.510421605Z [err]      return create_engine(url, **options)
+2025-12-29T11:52:41.510425165Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:52:41.510429585Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:52:41.510433691Z [err]  [2025-12-29 11:52:41 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:52:41.510437439Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:52:41.510443360Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:52:41.510448961Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:52:41.510455684Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:52:41.510460889Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:52:41.656813881Z [err]  [2025-12-29 11:52:41 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:52:41.656818136Z [err]  [2025-12-29 11:52:41 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:52:41.656822067Z [err]  [2025-12-29 11:52:41 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:13.278112080Z [err]  [2025-12-29 11:54:12 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:13.278124795Z [err]  [2025-12-29 11:54:12 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:13.278138035Z [err]  [2025-12-29 11:54:12 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:13.278190594Z [err]  [2025-12-29 11:54:12 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:13.592958549Z [err]      self.callable = self.load()
+2025-12-29T11:54:13.592967790Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:13.592974535Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:13.592980493Z [err]  [2025-12-29 11:54:13 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:13.592981283Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:13.592988652Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:13.592989369Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:13.592995403Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:13.592998483Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:13.593000857Z [err]      worker.init_process()
+2025-12-29T11:54:13.593005091Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:13.593006769Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:13.593011399Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:13.593016568Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:13.593018313Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:13.593022794Z [err]      self.load_wsgi()
+2025-12-29T11:54:13.593028255Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:13.593032299Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:13.593036779Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:13.593041506Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:13.593045116Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:13.594266004Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:13.594273461Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:13.594278918Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:13.594279564Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:13.594283812Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:13.594288694Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:13.594293163Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:13.594295815Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:13.594302232Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:13.594303289Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:13.594309151Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:13.594311995Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:13.594315065Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:13.594320860Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:13.594321718Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:13.594326237Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:13.594330454Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:13.594334693Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:13.594339109Z [err]      self.init_app(app)
+2025-12-29T11:54:13.595846500Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:13.595851598Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:13.595862701Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:13.595867812Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:13.595873307Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:13.595878723Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:13.595884024Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:13.595889506Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:13.595894910Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:13.595900042Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:13.595907056Z [err]      import psycopg2
+2025-12-29T11:54:13.595912536Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:13.595917950Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:13.595923565Z [err]      ...<10 lines>...
+2025-12-29T11:54:13.595928603Z [err]      )
+2025-12-29T11:54:13.595933746Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:13.595938923Z [err]  [2025-12-29 11:54:13 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:13.774751365Z [err]  [2025-12-29 11:54:13 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:13.774761486Z [err]  [2025-12-29 11:54:13 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:13.774773877Z [err]  [2025-12-29 11:54:13 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:15.248490855Z [err]  [2025-12-29 11:54:15 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:15.248496812Z [err]  [2025-12-29 11:54:15 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:15.248502444Z [err]  [2025-12-29 11:54:15 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:15.248508339Z [err]  [2025-12-29 11:54:15 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:15.761363250Z [err]  [2025-12-29 11:54:15 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:15.761371575Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:15.761376641Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:15.761382204Z [err]      worker.init_process()
+2025-12-29T11:54:15.761389295Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:15.761395334Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:15.761400148Z [err]      self.load_wsgi()
+2025-12-29T11:54:15.761404645Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:15.761409370Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:15.761413722Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:15.761418048Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:15.761422668Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:15.761427128Z [err]      self.callable = self.load()
+2025-12-29T11:54:15.761432088Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:15.761436453Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:15.761440925Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:15.761445457Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:15.761449638Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:15.761453937Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:15.761458874Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:15.761463565Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:15.763981289Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:15.763991541Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:15.763999804Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:15.764006117Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:15.764011816Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:15.764018342Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:15.764024779Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:15.764031742Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:15.764037969Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:15.764044836Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:15.764051835Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:15.764057030Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:15.764061696Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:15.764066510Z [err]      self.init_app(app)
+2025-12-29T11:54:15.764070804Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:15.764075095Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:15.764079048Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:15.764083800Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:15.764088356Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:15.765427623Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:15.765436745Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:15.765444215Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:15.765452989Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:15.765459090Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:15.765466126Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:15.765472950Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:15.765479640Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:15.765486381Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:15.765493882Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:15.765501227Z [err]      import psycopg2
+2025-12-29T11:54:15.765507714Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:15.765514526Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:15.765520309Z [err]      ...<10 lines>...
+2025-12-29T11:54:15.765525603Z [err]      )
+2025-12-29T11:54:15.765532342Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:15.765537533Z [err]  [2025-12-29 11:54:15 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:16.268887131Z [err]  [2025-12-29 11:54:15 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:16.268894356Z [err]  [2025-12-29 11:54:15 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:16.268900576Z [err]  [2025-12-29 11:54:15 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:17.240074046Z [err]  [2025-12-29 11:54:17 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:17.240082844Z [err]  [2025-12-29 11:54:17 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:17.240088841Z [err]  [2025-12-29 11:54:17 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:17.240093958Z [err]  [2025-12-29 11:54:17 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:18.271464885Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:18.271473506Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:18.271479512Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:18.271485088Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:18.271489855Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:18.271495329Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:18.271500263Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:18.271509382Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:18.271527968Z [err]  [2025-12-29 11:54:17 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:18.271533484Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:18.271539177Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:18.271540219Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:18.271544548Z [err]      worker.init_process()
+2025-12-29T11:54:18.271548190Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:18.271553645Z [err]      self.load_wsgi()
+2025-12-29T11:54:18.271558943Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:18.271564118Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:18.271570258Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:18.271577280Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:18.271582259Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:18.271586643Z [err]      self.callable = self.load()
+2025-12-29T11:54:18.273530607Z [err]      self.init_app(app)
+2025-12-29T11:54:18.273538805Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:18.273541787Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:18.273547253Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:18.273551357Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:18.273553534Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:18.273557004Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:18.273562365Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:18.273567699Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:18.273570063Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:18.273579899Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:18.273580292Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:18.273588254Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:18.273591865Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:18.273596245Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:18.273895714Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:18.273904238Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:18.274084701Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:18.274091490Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:18.275311406Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:18.275315589Z [err]  [2025-12-29 11:54:17 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:18.275320026Z [err]      import psycopg2
+2025-12-29T11:54:18.275327578Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:18.275328670Z [err]  [2025-12-29 11:54:18 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:18.275336101Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:18.275337980Z [err]  [2025-12-29 11:54:18 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:18.275343882Z [err]      ...<10 lines>...
+2025-12-29T11:54:18.275350715Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:18.275351160Z [err]      )
+2025-12-29T11:54:18.275358644Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:18.275359174Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:18.275365573Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:18.275370716Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:18.275375394Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:18.275379691Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:18.275383959Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:18.275388918Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:18.275394276Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:18.277113139Z [err]  [2025-12-29 11:54:18 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:19.300604307Z [err]  [2025-12-29 11:54:19 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:19.300616236Z [err]  [2025-12-29 11:54:19 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:19.300621129Z [err]  [2025-12-29 11:54:19 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:19.300626451Z [err]  [2025-12-29 11:54:19 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:20.231636370Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:20.231645503Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:20.231650996Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:20.231658336Z [err]      worker.init_process()
+2025-12-29T11:54:20.231664560Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:20.231670127Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:20.231673392Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:20.231677949Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:20.231683650Z [err]      self.load_wsgi()
+2025-12-29T11:54:20.231687098Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:20.231690009Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:20.231695492Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:20.231703570Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:20.231708777Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:20.231713942Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:20.231719456Z [err]      self.callable = self.load()
+2025-12-29T11:54:20.231725340Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:20.231731612Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:20.231732209Z [err]  [2025-12-29 11:54:19 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:20.231736717Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:20.231740671Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:20.232544887Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:20.232554889Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:20.232561860Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:20.232567886Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:20.232575397Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:20.232581793Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:20.232587843Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:20.232594089Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:20.232599989Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:20.232605301Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:20.232611044Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:20.232616744Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:20.232621947Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:20.232627285Z [err]      self.init_app(app)
+2025-12-29T11:54:20.232632960Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:20.232639801Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:20.232645382Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:20.232651298Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:20.232656426Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:20.233638177Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:20.233639992Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:20.233647656Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:20.233649812Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:20.233655874Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:20.233656495Z [err]      ...<10 lines>...
+2025-12-29T11:54:20.233664057Z [err]      )
+2025-12-29T11:54:20.233664424Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:20.233670031Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:20.233673417Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:20.233675981Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:20.233681373Z [err]  [2025-12-29 11:54:19 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:20.233681452Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:20.233689167Z [err]  [2025-12-29 11:54:20 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:20.233689218Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:20.233696848Z [err]  [2025-12-29 11:54:20 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:20.233697016Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:20.233702519Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:20.233707562Z [err]      import psycopg2
+2025-12-29T11:54:20.234389013Z [err]  [2025-12-29 11:54:20 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:21.509187704Z [err]  [2025-12-29 11:54:21 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:21.509199383Z [err]  [2025-12-29 11:54:21 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:21.509216105Z [err]  [2025-12-29 11:54:21 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:21.509224150Z [err]  [2025-12-29 11:54:21 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:22.291639692Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:22.291649586Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:22.291679474Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:22.291679476Z [err]      self.load_wsgi()
+2025-12-29T11:54:22.291688454Z [err]  [2025-12-29 11:54:22 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:22.291689950Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:22.291692506Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:22.291697058Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:22.291703093Z [err]      worker.init_process()
+2025-12-29T11:54:22.291704770Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:22.291711137Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:22.291717858Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:22.291723733Z [err]      self.callable = self.load()
+2025-12-29T11:54:22.291731183Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:22.291736336Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:22.291741135Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:22.291745127Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:22.291749222Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:22.291753493Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:22.291758068Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:22.291763324Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:22.293643137Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:22.293651421Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:22.293655208Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:22.293659091Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:22.293661651Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:22.293667415Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:22.293670144Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:22.293670634Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:22.293676006Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:22.293678973Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:22.293682025Z [err]      self.init_app(app)
+2025-12-29T11:54:22.293685508Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:22.293685804Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:22.293692710Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:22.293692770Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:22.293699817Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:22.293706257Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:22.293724200Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:22.293751840Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:22.296655775Z [err]      ...<10 lines>...
+2025-12-29T11:54:22.296659268Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:22.296664674Z [err]      )
+2025-12-29T11:54:22.296669913Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:22.296671092Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:22.296677331Z [err]  [2025-12-29 11:54:22 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:22.296750152Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:22.296759008Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:22.296765196Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:22.296774119Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:22.296774299Z [err]      import psycopg2
+2025-12-29T11:54:22.296782624Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:22.296784607Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:22.296790344Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:22.296792682Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:22.296797236Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:22.296803055Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:22.352642760Z [err]  [2025-12-29 11:54:22 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:22.352648993Z [err]  [2025-12-29 11:54:22 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:22.352653161Z [err]  [2025-12-29 11:54:22 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:23.790926863Z [err]  [2025-12-29 11:54:23 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:23.790935281Z [err]  [2025-12-29 11:54:23 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:23.790941109Z [err]  [2025-12-29 11:54:23 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:23.790946422Z [err]  [2025-12-29 11:54:23 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:24.461672386Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:24.461690895Z [err]  [2025-12-29 11:54:24 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:24.461697241Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:24.461700451Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:24.461701909Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:24.461707821Z [err]      self.callable = self.load()
+2025-12-29T11:54:24.461707987Z [err]      worker.init_process()
+2025-12-29T11:54:24.461713737Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:24.461713820Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:24.461720851Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:24.461722706Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:24.461729993Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:24.461730998Z [err]      self.load_wsgi()
+2025-12-29T11:54:24.461736223Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:24.461738553Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:24.461742907Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:24.461747759Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:24.461751475Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:24.461753073Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:24.461759698Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:24.461764442Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:24.462886493Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:24.462892234Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:24.462897049Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:24.462902173Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:24.462905983Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:24.462909804Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:24.462914078Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:24.462917917Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:24.462921592Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:24.462925592Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:24.462929116Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:24.462933003Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:24.462937205Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:24.462941072Z [err]      self.init_app(app)
+2025-12-29T11:54:24.462944759Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:24.462948624Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:24.462953534Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:24.462957801Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:24.462961776Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:24.464360670Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:24.464361014Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:24.464368537Z [err]  [2025-12-29 11:54:24 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:24.464369584Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:24.464375903Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:24.464381720Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:24.464387383Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:24.464392635Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:24.464396636Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:24.464400631Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:24.464404624Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:24.464408930Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:24.464413683Z [err]      import psycopg2
+2025-12-29T11:54:24.464420032Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:24.464424247Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:24.464428659Z [err]      ...<10 lines>...
+2025-12-29T11:54:24.464432851Z [err]      )
+2025-12-29T11:54:24.584661812Z [err]  [2025-12-29 11:54:24 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:24.584671421Z [err]  [2025-12-29 11:54:24 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:24.584679175Z [err]  [2025-12-29 11:54:24 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:26.349934752Z [err]  [2025-12-29 11:54:26 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:26.349959719Z [err]  [2025-12-29 11:54:26 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:26.349967689Z [err]  [2025-12-29 11:54:26 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:26.349974475Z [err]  [2025-12-29 11:54:26 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:26.839878287Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:26.839890313Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:26.839898180Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:26.839905258Z [err]      self.callable = self.load()
+2025-12-29T11:54:26.839912142Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:26.839937686Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:26.839944886Z [err]  [2025-12-29 11:54:26 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:26.839945741Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:26.839952192Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:26.839953664Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:26.839959243Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:26.839962246Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:26.839969572Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:26.839971354Z [err]      worker.init_process()
+2025-12-29T11:54:26.839977543Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:26.839978680Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:26.839985608Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:26.839986572Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:26.839992738Z [err]      self.load_wsgi()
+2025-12-29T11:54:26.839997841Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:26.840005815Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:26.841259016Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:26.841267310Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:26.841273602Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:26.841278979Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:26.841284446Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:26.841290485Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:26.841295970Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:26.841300916Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:26.841305934Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:26.841336843Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:26.841342376Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:26.841347687Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:26.841352939Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:26.841358679Z [err]      self.init_app(app)
+2025-12-29T11:54:26.841375133Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:26.841381943Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:26.841388336Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:26.841394037Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:26.841399619Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:26.842564946Z [err]      )
+2025-12-29T11:54:26.842565879Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:26.842566231Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:26.842575894Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:26.842578329Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:26.842581344Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:26.842584261Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:26.842586667Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:26.842590233Z [err]  [2025-12-29 11:54:26 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:26.842592521Z [err]      import psycopg2
+2025-12-29T11:54:26.842594973Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:26.842600074Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:26.842604046Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:26.842607449Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:26.842612174Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:26.842616211Z [err]      ...<10 lines>...
+2025-12-29T11:54:26.842620635Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:27.412697206Z [err]  [2025-12-29 11:54:26 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:27.412837996Z [err]  [2025-12-29 11:54:26 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:27.412845166Z [err]  [2025-12-29 11:54:26 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:28.502436074Z [err]  [2025-12-29 11:54:28 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:28.502443507Z [err]  [2025-12-29 11:54:28 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:28.502449038Z [err]  [2025-12-29 11:54:28 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:28.508587827Z [err]  [2025-12-29 11:54:28 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:29.375423601Z [err]  [2025-12-29 11:54:29 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:29.375427250Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:29.375432017Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:29.375435617Z [err]      worker.init_process()
+2025-12-29T11:54:29.375439095Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:29.375443131Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:29.375448843Z [err]      self.load_wsgi()
+2025-12-29T11:54:29.375452649Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:29.375457320Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:29.375460989Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:29.375464557Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:29.375468001Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:29.375471737Z [err]      self.callable = self.load()
+2025-12-29T11:54:29.375475553Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:29.375479236Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:29.375482981Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:29.375487263Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:29.375491309Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:29.375495285Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:29.375504252Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:29.375508411Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:29.376636825Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:29.376642454Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:29.376647939Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:29.376653419Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:29.376658969Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:29.376668228Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:29.376673829Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:29.376681347Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:29.376687070Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:29.376693772Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:29.376699103Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:29.376739518Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:29.376744820Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:29.376750018Z [err]      self.init_app(app)
+2025-12-29T11:54:29.376755279Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:29.376760784Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:29.376766310Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:29.376771729Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:29.376777108Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:29.377890731Z [err]  [2025-12-29 11:54:29 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:29.377905845Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:29.377906387Z [err]      )
+2025-12-29T11:54:29.377912127Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:29.377914183Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:29.377916779Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:29.377922021Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:29.377922486Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:29.377930378Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:29.377930573Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:29.377938298Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:29.377938886Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:29.377946034Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:29.377952222Z [err]      import psycopg2
+2025-12-29T11:54:29.377958986Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:29.377965089Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:29.377970925Z [err]      ...<10 lines>...
+2025-12-29T11:54:29.387486940Z [err]  [2025-12-29 11:54:29 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:29.387495293Z [err]  [2025-12-29 11:54:29 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:29.387503262Z [err]  [2025-12-29 11:54:29 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:30.820629269Z [err]  [2025-12-29 11:54:30 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:30.820639454Z [err]  [2025-12-29 11:54:30 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:30.820645508Z [err]  [2025-12-29 11:54:30 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:30.820652157Z [err]  [2025-12-29 11:54:30 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:31.543385915Z [err]  [2025-12-29 11:54:31 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:31.543394308Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:31.543400556Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:31.543405928Z [err]      worker.init_process()
+2025-12-29T11:54:31.543410265Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:31.543415671Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:31.543423226Z [err]      self.load_wsgi()
+2025-12-29T11:54:31.543429440Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:31.543434683Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:31.543441038Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:31.543446238Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:31.543451507Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:31.543457952Z [err]      self.callable = self.load()
+2025-12-29T11:54:31.543463426Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:31.543470148Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:31.543475582Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:31.543480877Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:31.543485856Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:31.543491340Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:31.543496603Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:31.543502684Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:31.544674967Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:31.544680611Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:31.544685665Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:31.544688178Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:31.544692086Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:31.544694985Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:31.544698726Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:31.544721089Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:31.544727906Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:31.544734664Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:31.544736428Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:31.544739267Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:31.544742585Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:31.544750528Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:31.544753062Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:31.544757418Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:31.544763755Z [err]      self.init_app(app)
+2025-12-29T11:54:31.544769488Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:31.544774915Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:31.545964820Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:31.545973954Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:31.545983634Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:31.545988761Z [err]      import psycopg2
+2025-12-29T11:54:31.545993663Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:31.545999332Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:31.546006785Z [err]      ...<10 lines>...
+2025-12-29T11:54:31.546013196Z [err]      )
+2025-12-29T11:54:31.546019066Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:31.546028051Z [err]  [2025-12-29 11:54:31 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:31.546039447Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:31.546047925Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:31.546054079Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:31.546060266Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:31.546066116Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:31.546071859Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:31.546078261Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:31.699376104Z [err]  [2025-12-29 11:54:31 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:31.699386884Z [err]  [2025-12-29 11:54:31 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:31.699392510Z [err]  [2025-12-29 11:54:31 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:33.410061586Z [err]  [2025-12-29 11:54:33 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:33.410068702Z [err]  [2025-12-29 11:54:33 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:33.410075640Z [err]  [2025-12-29 11:54:33 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:33.410082703Z [err]  [2025-12-29 11:54:33 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:33.764520568Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:33.764536855Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:33.764543691Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:33.764549498Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:33.764557813Z [err]      self.callable = self.load()
+2025-12-29T11:54:33.764563810Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:33.764569471Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:33.764574985Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:33.764582057Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:33.764588221Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:33.764593852Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:33.764599544Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:33.764607198Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:33.764633237Z [err]  [2025-12-29 11:54:33 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:33.764639555Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:33.764645687Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:33.764651604Z [err]      worker.init_process()
+2025-12-29T11:54:33.764657428Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:33.764664089Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:33.764670597Z [err]      self.load_wsgi()
+2025-12-29T11:54:33.764676982Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:33.765500988Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:33.765527473Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:33.765538550Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:33.765546658Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:33.765554157Z [err]      self.init_app(app)
+2025-12-29T11:54:33.765554731Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:33.765561373Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:33.765567388Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:33.765573169Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:33.765580128Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:33.765581744Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:33.765586881Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:33.765593046Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:33.765599965Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:33.765605629Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:33.765607806Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:33.765613021Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:33.765618424Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:33.765623843Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:33.766778575Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:33.766799328Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:33.766805679Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:33.766811511Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:33.766817656Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:33.766824515Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:33.766830889Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:33.766837068Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:33.766843128Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:33.766849075Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:33.766854999Z [err]      import psycopg2
+2025-12-29T11:54:33.766860171Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:33.766866050Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:33.766871911Z [err]      ...<10 lines>...
+2025-12-29T11:54:33.766877514Z [err]      )
+2025-12-29T11:54:33.766882654Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:33.766889584Z [err]  [2025-12-29 11:54:33 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:33.939296818Z [err]  [2025-12-29 11:54:33 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:33.939306415Z [err]  [2025-12-29 11:54:33 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:33.939313025Z [err]  [2025-12-29 11:54:33 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:54:35.443339769Z [err]  [2025-12-29 11:54:35 +0000] [1] [INFO] Starting gunicorn 21.2.0
+2025-12-29T11:54:35.443348548Z [err]  [2025-12-29 11:54:35 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+2025-12-29T11:54:35.443355073Z [err]  [2025-12-29 11:54:35 +0000] [1] [INFO] Using worker: sync
+2025-12-29T11:54:35.443361033Z [err]  [2025-12-29 11:54:35 +0000] [2] [INFO] Booting worker with pid: 2
+2025-12-29T11:54:36.401448810Z [err]      self.callable = self.load()
+2025-12-29T11:54:36.401459853Z [err]                      ~~~~~~~~~^^
+2025-12-29T11:54:36.401461926Z [err]      mod = importlib.import_module(module)
+2025-12-29T11:54:36.401468028Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2025-12-29T11:54:36.401474904Z [err]      return self.load_wsgiapp()
+2025-12-29T11:54:36.401481751Z [err]             ~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:36.401488519Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2025-12-29T11:54:36.401494449Z [err]      return util.import_app(self.app_uri)
+2025-12-29T11:54:36.401500865Z [err]             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+2025-12-29T11:54:36.401507026Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/util.py", line 371, in import_app
+2025-12-29T11:54:36.401521418Z [err]    File "/mise/installs/python/3.13.11/lib/python3.13/importlib/__init__.py", line 88, in import_module
+2025-12-29T11:54:36.401533503Z [err]      return _bootstrap._gcd_import(name[level:], package, level)
+2025-12-29T11:54:36.401541503Z [err]             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:36.401548675Z [err]    File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2025-12-29T11:54:36.401555455Z [err]    File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2025-12-29T11:54:36.401562194Z [err]    File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2025-12-29T11:54:36.401567520Z [err]    File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2025-12-29T11:54:36.401574389Z [err]    File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+2025-12-29T11:54:36.401581261Z [err]    File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2025-12-29T11:54:36.401586380Z [err]    File "/app/main.py", line 29, in <module>
+2025-12-29T11:54:36.401590902Z [err]      db = SQLAlchemy(app)
+2025-12-29T11:54:36.401595617Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 278, in __init__
+2025-12-29T11:54:36.401601085Z [err]      self.init_app(app)
+2025-12-29T11:54:36.401606045Z [err]      ~~~~~~~~~~~~~^^^^^
+2025-12-29T11:54:36.401610460Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 374, in init_app
+2025-12-29T11:54:36.401616116Z [err]      engines[key] = self._make_engine(key, options, app)
+2025-12-29T11:54:36.401620843Z [err]                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:36.401625922Z [err]    File "/app/.venv/lib/python3.13/site-packages/flask_sqlalchemy/extension.py", line 665, in _make_engine
+2025-12-29T11:54:36.401692350Z [err]  [2025-12-29 11:54:36 +0000] [2] [ERROR] Exception in worker process
+2025-12-29T11:54:36.401697640Z [err]  Traceback (most recent call last):
+2025-12-29T11:54:36.401703432Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2025-12-29T11:54:36.401709022Z [err]      worker.init_process()
+2025-12-29T11:54:36.401714532Z [err]      ~~~~~~~~~~~~~~~~~~~^^
+2025-12-29T11:54:36.401719754Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2025-12-29T11:54:36.401725357Z [err]      self.load_wsgi()
+2025-12-29T11:54:36.401731276Z [err]      ~~~~~~~~~~~~~~^^
+2025-12-29T11:54:36.401737076Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2025-12-29T11:54:36.401743192Z [err]      self.wsgi = self.app.wsgi()
+2025-12-29T11:54:36.401749055Z [err]                  ~~~~~~~~~~~~~^^
+2025-12-29T11:54:36.401754912Z [err]    File "/app/.venv/lib/python3.13/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2025-12-29T11:54:36.403446146Z [err]    File "/app/.venv/lib/python3.13/site-packages/psycopg2/__init__.py", line 51, in <module>
+2025-12-29T11:54:36.403449948Z [err]      return sa.engine_from_config(options, prefix="")
+2025-12-29T11:54:36.403455431Z [err]      from psycopg2._psycopg import (                     # noqa
+2025-12-29T11:54:36.403461568Z [err]             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2025-12-29T11:54:36.403468242Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 838, in engine_from_config
+2025-12-29T11:54:36.403473507Z [err]      return create_engine(url, **options)
+2025-12-29T11:54:36.403479222Z [err]    File "<string>", line 2, in create_engine
+2025-12-29T11:54:36.403484960Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+2025-12-29T11:54:36.403489873Z [err]      return fn(*args, **kwargs)  # type: ignore[no-any-return]
+2025-12-29T11:54:36.403494310Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 617, in create_engine
+2025-12-29T11:54:36.403499284Z [err]      dbapi = dbapi_meth(**dbapi_args)
+2025-12-29T11:54:36.403503674Z [err]    File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg2.py", line 696, in import_dbapi
+2025-12-29T11:54:36.403508548Z [err]      import psycopg2
+2025-12-29T11:54:36.403528356Z [err]      ...<10 lines>...
+2025-12-29T11:54:36.403535257Z [err]      )
+2025-12-29T11:54:36.403539771Z [err]  ImportError: /app/.venv/lib/python3.13/site-packages/psycopg2/_psycopg.cpython-313-x86_64-linux-gnu.so: undefined symbol: _PyInterpreterState_Get
+2025-12-29T11:54:36.403544358Z [err]  [2025-12-29 11:54:36 +0000] [2] [INFO] Worker exiting (pid: 2)
+2025-12-29T11:54:36.403548662Z [err]  [2025-12-29 11:54:36 +0000] [1] [ERROR] Worker (pid:2) exited with code 3
+2025-12-29T11:54:36.403553135Z [err]  [2025-12-29 11:54:36 +0000] [1] [ERROR] Shutting down: Master
+2025-12-29T11:54:36.404565360Z [err]  [2025-12-29 11:54:36 +0000] [1] [ERROR] Reason: Worker failed to boot.
+2025-12-29T11:57:35.494418580Z [err]  2025-12-29 11:57:27.288 UTC [27] LOG:  checkpoint starting: time
+2025-12-29T11:57:35.494427601Z [err]  2025-12-29 11:57:27.416 UTC [27] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.104 s, sync=0.004 s, total=0.128 s; sync files=2, longest=0.004 s, average=0.002 s; distance=8 kB, estimate=36 kB; lsn=0/AFA2268, redo lsn=0/AFA2210

@@ -1,0 +1,511 @@
+{
+    "nav": {
+        "feeds": "Feeds",
+        "howTo": "How to?",
+        "contact": "Contact",
+        "manageSubscription": "Manage Subscription",
+        "logout": "Logout",
+        "trial": "Trial",
+        "premium": "Premium",
+        "free": "Free",
+        "language": "Language",
+        "account": "Account"
+    },
+    "auth": {
+        "signIn": "Sign In",
+        "welcomeBack": "Welcome Back",
+        "signInToManage": "Sign in to manage your feeds",
+        "phoneNumber": "Phone Number",
+        "verificationCode": "Verification Code",
+        "checkTelegram": "Check your Telegram app for the code",
+        "changePhoneNumber": "Change Phone Number",
+        "twoStepVerification": "Two-Step Verification",
+        "enterCloudPassword": "Enter your cloud password",
+        "unlockAccount": "Unlock Account",
+        "secureConnection": "Securely connected via Telethon • No data stored",
+        "sendCode": "Send Code",
+        "verifyCode": "Verify Code",
+        "includeCountryCode": "Include country code (e.g., +1 for US)",
+        "referralApplied": "Referral code applied!",
+        "referralBonus": "You will get 7 days of Premium Advanced."
+    },
+    "dashboard": {
+        "title": "Your Feeds",
+        "stats": {
+            "totalFeeds": "Total Feeds",
+            "activeFeeds": "Active Feeds",
+            "availableChannels": "Available Channels"
+        },
+        "buttons": {
+            "exportFeeds": "Export Feeds",
+            "importFeeds": "Import Feeds",
+            "createNewFeed": "Create New Feed",
+            "createFeed": "Create Feed"
+        },
+        "errors": {
+            "someErrors": "Some feeds have errors. Please check the feed cards below.",
+            "subscriptionExpired": "Subscription Expired",
+            "expiredMessage": "Your trial has ended. Only 1 feed without filters is allowed on the Free plan. Upgrade to Premium to unlock unlimited feeds and advanced filters.",
+            "upgradeToPremium": "Upgrade to Premium",
+            "ERR_DESTINATION_DELETED": "Destination channel deleted"
+        },
+        "trial": {
+            "active": "Premium Trial Active",
+            "message": "Enjoying Premium features? Your trial expires on",
+            "upgradeNow": "Upgrade now"
+        },
+        "empty": {
+            "title": "No feeds yet",
+            "message": "Create your first feed to start aggregating channels into a single stream."
+        },
+        "feed": {
+            "active": "Active",
+            "inactive": "Inactive",
+            "error": "Error",
+            "destination": "Destination:",
+            "sourceChannels": "Source Channels",
+            "noSourceChannels": "No source channels selected",
+            "edit": "Edit",
+            "pause": "Pause",
+            "start": "Start",
+            "delete": "Delete",
+            "confirmDelete": "Are you sure you want to delete this feed?"
+        },
+        "premium": {
+            "feature": "Premium Feature",
+            "limitMessage": "The Free plan is limited to 1 feed. Upgrade to Premium to create unlimited feeds and unlock advanced filters.",
+            "clickToUpgrade": "Click to Upgrade"
+        },
+        "referral": {
+            "title": "Give 1 Week, Get 1 Week",
+            "description": "Invite friends to Televizor. They get 7 days of Premium Advanced for free, and you get 7 days for each friend who joins!",
+            "referrals": "Referrals:",
+            "referredBy": "Referred by:",
+            "yourLink": "Your Referral Link"
+        },
+        "success": {
+            "paymentSuccessful": "Payment Successful!",
+            "thankYou": "Thank you for upgrading to Premium. Your subscription is now active until",
+            "awesome": "Awesome!",
+            "forever": "forever"
+        }
+    },
+    "modal": {
+        "createFeed": "Create New Feed",
+        "editFeed": "Edit Feed",
+        "steps": {
+            "selectSources": "Select Source Channels",
+            "selectDestination": "Select Destination Channel",
+            "configureFilters": "Configure Filters",
+            "nameFeed": "Name Your Feed"
+        },
+        "search": "Search channels...",
+        "noChannelsFound": "No channels found",
+        "createNewChannel": "Create New Channel",
+        "channelName": "Channel Name",
+        "create": "Create",
+        "feedName": "Feed Name",
+        "enterFeedName": "Enter feed name",
+        "filters": {
+            "title": "Filters",
+            "global": "Global Filters",
+            "applyTo": "Apply filters to:",
+            "keywordsInclude": "Include Keywords",
+            "keywordsIncludePlaceholder": "Comma-separated keywords to include",
+            "keywordsExclude": "Exclude Keywords",
+            "keywordsExcludePlaceholder": "Comma-separated keywords to exclude",
+            "hasImage": "Has Image",
+            "hasVideo": "Has Video",
+            "maxPerHour": "Max Messages Per Hour",
+            "maxPerDay": "Max Messages Per Day",
+            "any": "Any",
+            "yes": "Yes",
+            "no": "No",
+            "premiumOnly": "Premium Only",
+            "premiumMessage": "Filters are only available on Premium and Trial plans.",
+            "orSelectExisting": "Or select existing:",
+            "applyToAll": "Apply to all messages",
+            "filterActive": "Filter active",
+            "globalSettings": "Global Settings",
+            "filtersFor": "Filters for",
+            "includeHint": "Only forward messages containing these words (comma separated)",
+            "excludeHint": "Do NOT forward messages containing these words (comma separated)",
+            "mediaRequirements": "Media Requirements",
+            "images": "Images",
+            "videos": "Videos",
+            "mustHave": "Must Have",
+            "noImages": "No Images",
+            "noVideos": "No Videos",
+            "rateLimits": "Rate Limits"
+        },
+        "buttons": {
+            "back": "Back",
+            "next": "Next",
+            "save": "Save",
+            "saveChanges": "Save Changes",
+            "cancel": "Cancel"
+        },
+        "folderImport": {
+            "title": "Import from Folder",
+            "channelsCount": "{{count}} channels",
+            "noFolders": "No folders found."
+        },
+        "smartDelay": {
+            "title": "Enable Smart Delay (10s)",
+            "description": "Adds a short delay to allow unread counts to update properly. Disable for instant forwarding (unread counts may not work)."
+        }
+    },
+    "subscription": {
+        "meta": {
+            "title": "Subscription Plans - Televizor",
+            "description": "Choose the perfect plan for your Telegram feed aggregation needs. Free trial available."
+        },
+        "title": "Subscription Plans",
+        "choosePlan": "Choose Your Plan",
+        "choosePlanDescription": "Select the plan that best fits your needs",
+        "currentPlan": "Current Plan",
+        "expiresOn": "Expires on",
+        "securePayment": "Secure payment processing",
+        "alerts": {
+            "paymentSuccess": "Payment successful! You are now a Premium user.",
+            "checkoutFailed": "Failed to start checkout",
+            "tbankFailed": "Failed to start T-Bank payment",
+            "noUrl": "No payment URL received from T-Bank",
+            "trialActivated": "🎉 Trial activated! You now have 3 days of Premium features.",
+            "trialFailed": "Failed to activate trial",
+            "invoiceSent": "✨ Payment invoice sent! Please check your Telegram messages to complete the payment.",
+            "paymentFailed": "Payment failed. Please try again or contact support."
+        },
+        "loginRequired": {
+            "title": "Login Required",
+            "message": "Please log in to view subscription plans and manage your account.",
+            "button": "Go to Login"
+        },
+        "trial": {
+            "title": "🎁 Try Premium Free for 3 Days!",
+            "description": "Get unlimited feeds, advanced filters, and more. No credit card required.",
+            "start": "Start Free Trial",
+            "active": "Free Trial Active",
+            "expiresOn": "Your Premium trial expires on",
+            "expired": "Trial Expired",
+            "expiredMessage": "Your trial has ended. Upgrade to Premium to continue using advanced features.",
+            "enjoying": "Enjoying Premium features?",
+            "upgradePrompt": "Upgrade now to keep access!"
+        },
+        "plans": {
+            "perMonth": "/month",
+            "perYear": "/year",
+            "save20": "Save 20%",
+            "until": "until",
+            "premiumBasic": "Premium Basic",
+            "premiumBasicYearly": "Premium Basic (Yearly)",
+            "premiumAdvanced": "Premium Advanced",
+            "premiumAdvancedYearly": "Premium Advanced (Yearly)",
+            "free": {
+                "title": "Free",
+                "features": {
+                    "oneFeed": "1 Active Feed",
+                    "noFilters": "No Filters",
+                    "noRateLimits": "No Rate Limiting"
+                }
+            },
+            "premium": {
+                "title": "Premium",
+                "prolongTitle": "Prolong Subscription",
+                "prolongQuestion": "Would you like to prolong your subscription ",
+                "features": {
+                    "unlimitedFeeds": "Unlimited Feeds",
+                    "unlimitedSources": "Unlimited Source Channels",
+                    "advancedFilters": "Advanced Filters (Keywords, Media)",
+                    "rateLimiting": "Rate Limiting Control"
+                }
+            }
+        },
+        "buttons": {
+            "upgradeNow": "Upgrade Now",
+            "payStripe": "Pay with Card",
+            "payTBank": "Pay with T-Bank",
+            "payStars": "Pay with Telegram Stars",
+            "payCrypto": "Pay with Crypto",
+            "payStripeYear": "Pay Yearly (Card)",
+            "payTBankYear": "Pay Yearly (T-Bank)",
+            "payStarsYear": "Pay Yearly (Stars)"
+        },
+        "starsInfo": {
+            "title": "Why is this price higher?",
+            "text": "Telegram charges a high commission on all payments made via Stars. To get the best price, please use Card or Crypto payments.",
+            "linkText": "Read more about Telegram Stars fees"
+        },
+        "yearlyOffer": {
+            "title": "Save 20% on Yearly Plans!",
+            "description": "Get 12 months for the price of 10 when you subscribe annually.",
+            "button": "View Yearly Plans"
+        },
+        "billingPeriod": "Billing Period:",
+        "oneMonth": "1 Month",
+        "newExpiry": "New Expiry Date:"
+    },
+    "howto": {
+        "meta": {
+            "title": "How to Use - Televizor",
+            "description": "Learn how to aggregate your Telegram channels into custom feeds with Televizor."
+        },
+        "title": "How to Use Televizor",
+        "gettingStarted": {
+            "title": "Getting Started",
+            "login": {
+                "label": "Login:",
+                "text": "Use your Telegram phone number to authenticate. You'll receive a code in your Telegram app."
+            },
+            "trial": {
+                "label": "Trial:",
+                "text": "New users automatically get a 3-day Premium trial to test all features."
+            }
+        },
+        "telethon": {
+            "title": "How It Works (Security & Telethon)",
+            "text": "Televizor uses the open-source Telethon library to interact with Telegram's MTProto API. When you log in, you authenticate directly with Telegram. We receive a session string which is securely stored and used to maintain a connection to Telegram on your behalf. This allows our service to listen for new messages in your source channels and forward them to your destination feed. We do not have access to your private chats, contacts, or other personal data not relevant to the service's functionality."
+        },
+        "createFeed": {
+            "title": "Creating a Feed",
+            "step1": {
+                "label": "Step 1:",
+                "text": "Click \"Create New Feed\" on the dashboard."
+            },
+            "step2": {
+                "label": "Step 2:",
+                "text": "Select source channels (channels you want to aggregate)."
+            },
+            "step3": {
+                "label": "Step 3:",
+                "text": "Choose or create a destination channel where messages will be forwarded."
+            },
+            "step4": {
+                "label": "Step 4 (Premium):",
+                "text": "Configure filters if desired (keywords, media, rate limits)."
+            },
+            "step5": {
+                "label": "Step 5:",
+                "text": "Name your feed and save."
+            }
+        },
+        "filters": {
+            "title": "Using Filters 👑",
+            "premiumFeature": "Premium feature",
+            "include": {
+                "label": "Keyword Include:",
+                "text": "Only forward messages containing specific words"
+            },
+            "exclude": {
+                "label": "Keyword Exclude:",
+                "text": "Block messages with specific words"
+            },
+            "media": {
+                "label": "Media Filters:",
+                "text": "Filter by images or videos"
+            },
+            "rateLimit": {
+                "label": "Rate Limiting:",
+                "text": "Limit messages per hour/day from each source"
+            }
+        },
+        "tips": {
+            "title": "💡 Pro Tips",
+            "tip1": "Use keyword filters to create topic-specific feeds (e.g., \"crypto\" + \"bitcoin\")",
+            "tip2": "Rate limiting helps reduce spam from high-volume channels",
+            "tip3": "You can edit feeds at any time to add/remove sources or adjust filters"
+        },
+        "buttons": {
+            "goToDashboard": "Go to Dashboard"
+        }
+    },
+    "contact": {
+        "meta": {
+            "title": "Contact Us - Televizor",
+            "description": "Get in touch with the Televizor team for support or business inquiries."
+        },
+        "title": "Contact Us",
+        "getInTouch": {
+            "title": "Get in Touch",
+            "email": {
+                "label": "Email"
+            },
+            "telegram": {
+                "label": "Telegram"
+            },
+            "support": {
+                "label": "Support",
+                "text": "Visit our How to? page for common questions"
+            }
+        },
+        "business": {
+            "title": "Business Inquiries",
+            "text": "For partnership opportunities, enterprise plans, or business-related questions, please reach out to:"
+        }
+    },
+    "common": {
+        "or": "or",
+        "loading": "Loading...",
+        "error": "Error",
+        "success": "Success",
+        "terms": "Terms of Service",
+        "privacy": "Privacy Policy"
+    },
+    "footer": {
+        "description": "Aggregate your favorite Telegram channels into custom feeds.",
+        "rights": "All rights reserved.",
+        "legal": "Legal",
+        "businessDetails": "Business Details",
+        "russia": "Russian Federation:",
+        "france": "France:"
+    },
+    "privacy": {
+        "title": "Privacy Policy",
+        "lastUpdated": "Last updated:",
+        "intro": {
+            "title": "1. Introduction",
+            "text": "Welcome to Televizor. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website and tell you about your privacy rights and how the law protects you."
+        },
+        "data": {
+            "title": "2. Data We Collect",
+            "text": "We strictly limit the data we collect to the absolute minimum required for the service to function:",
+            "identity": "Identity Data: Your Telegram unique ID, which serves as the unique identifier for your account and database.",
+            "contact": "Contact Data: We do not collect your email address or other contact information unless you voluntarily provide it for support.",
+            "technical": "Technical Data: Basic server logs for security and debugging purposes.",
+            "usage": "Usage Data: Configuration of your feeds (source channels, destination channels, filters)."
+        },
+        "telethon": {
+            "title": "3. How It Works (Security & Telethon)",
+            "text": "Televizor uses the open-source Telethon library to interact with Telegram's MTProto API. When you log in, you authenticate directly with Telegram. We receive a session string which is securely stored and used to maintain a connection to Telegram on your behalf. This allows our service to listen for new messages in your source channels and forward them to your destination feed. We do not have access to your private chats, contacts, or other personal data not relevant to the service's functionality."
+        },
+        "usage": {
+            "title": "4. How We Use Your Data",
+            "text": "We will only use your personal data when the law allows us to. Most commonly, we will use your personal data in the following circumstances:",
+            "contract": "Where we need to perform the contract we are about to enter into or have entered into with you.",
+            "legitimate": "Where it is necessary for our legitimate interests (or those of a third party) and your interests and fundamental rights do not override those interests.",
+            "legal": "Where we need to comply with a legal or regulatory obligation."
+        },
+        "consent": {
+            "title": "5. Consent to Processing Personal Data",
+            "text1": "By using our service, you hereby grant your unconditional consent to the processing of your personal data as described in this policy. This includes the collection, recording, systematization, accumulation, storage, clarification (update, change), extraction, use, transfer (distribution, provision, access), depersonalization, blocking, deletion, and destruction of personal data.",
+            "text2": "This consent is valid from the moment of your registration or first use of the service and remains in effect until you withdraw it by contacting us or deleting your account."
+        },
+        "security": {
+            "title": "6. Data Security",
+            "text": "We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorized way, altered or disclosed."
+        },
+        "contact": {
+            "title": "7. Contact Details",
+            "text": "If you have any questions about this privacy policy or our privacy practices, please contact us at:",
+            "email": "Email: televizor.click@proton.me"
+        }
+    },
+    "terms": {
+        "title": "Terms of Service & Public Offer",
+        "lastUpdated": "Last updated:",
+        "agreement": {
+            "title": "1. Agreement to Terms",
+            "text": "By accessing or using Televizor, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site."
+        },
+        "offer": {
+            "title": "2. Public Offer (Публичная оферта)",
+            "general": {
+                "title": "2.1. General Provisions",
+                "text": "This document constitutes a public offer (hereinafter referred to as the \"Offer\") by Televizor (hereinafter referred to as the \"Service Provider\") to any individual or legal entity (hereinafter referred to as the \"User\") to enter into a service agreement on the terms set forth herein."
+            },
+            "order": {
+                "title": "2.2. Order Processing",
+                "text": "The User places an order for services (Premium Subscription) through the interface of the website. The contract is considered concluded from the moment the User successfully pays for the subscription. Access to the Premium features is granted automatically upon confirmation of payment."
+            },
+            "refund": {
+                "title": "2.3. Refund Policy (Returns)",
+                "text": "Services are considered fully rendered at the moment access to the Premium features is granted. Due to the digital nature of the service, refunds are generally not provided unless required by applicable law or in cases of technical failure where the service was not delivered. To request a refund, please contact support with your transaction details."
+            },
+            "dispute": {
+                "title": "2.4. Dispute Resolution",
+                "text": "All disputes and disagreements that may arise from this Offer shall be resolved through negotiations. If the parties fail to reach an agreement, the dispute shall be referred to the appropriate court in accordance with the current legislation of the Service Provider's jurisdiction. The User agrees to first contact the Service Provider with a written claim before initiating any legal proceedings."
+            }
+        },
+        "responsibilities": {
+            "title": "3. User Responsibilities",
+            "text": "You are responsible for maintaining the confidentiality of your account and password and for restricting access to your computer. You agree to accept responsibility for all activities that occur under your account or password."
+        },
+        "ip": {
+            "title": "4. Intellectual Property",
+            "text": "The Service and its original content, features, and functionality are and will remain the exclusive property of Televizor and its licensors."
+        },
+        "liability": {
+            "title": "5. Limitation of Liability",
+            "text": "In no event shall Televizor, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the Service."
+        },
+        "contact": {
+            "title": "6. Contact Information",
+            "text": "For any questions regarding these Terms or the Public Offer, please contact us at:",
+            "email": "Email: televizor.click@proton.me"
+        }
+    },
+    "landing": {
+        "hero": {
+            "title": "Tame Your Telegram Chaos",
+            "subtitle": "Stop jumping between hundreds of channels. Get a single, chronological feed of everything that matters to you.",
+            "getStarted": "Get Started Free",
+            "learnMore": "Learn More",
+            "screenshot": "App Screenshot Placeholder"
+        },
+        "problem": {
+            "title": "Drowning in Unread Badges?",
+            "text1": "We all love Telegram. It's fast, secure, and full of amazing content. But as you follow more channels, it becomes impossible to keep up.",
+            "text2": "Folders help, but you still have to click through each channel individually to see what's new. It's tedious, time-consuming, and you inevitably miss important updates in the noise.",
+            "familiar": "Does this sound familiar?",
+            "anxiety": "The \"Unread\" Anxiety"
+        },
+        "nostalgia": {
+            "title": "Miss the Good Old Days?",
+            "text": "Remember when social media was simple? A single, chronological feed of everything you followed. No algorithms, no jumping around. Just you and your content.",
+            "chronological": {
+                "title": "Chronological",
+                "desc": "See posts in the order they were published."
+            },
+            "noAlgo": {
+                "title": "No Algorithms",
+                "desc": "You decide what you see, not an AI."
+            },
+            "singleView": {
+                "title": "Single View",
+                "desc": "All your channels in one continuous stream."
+            }
+        },
+        "solution": {
+            "tag": "Introducing Televizor",
+            "title": "Your Telegram, Reimagined",
+            "text": "Televizor connects to your Telegram account and aggregates all your channels into a single, beautiful feed. It's the modern solution for the power user.",
+            "features": {
+                "unified": "Unified chronological feed",
+                "filter": "Filter out noise and ads",
+                "group": "Group channels by topic",
+                "readonly": "Read-only mode for safety",
+                "existing": "Works with your existing account"
+            }
+        },
+        "login": {
+            "title": "Ready to Take Control?",
+            "text": "Sign in with your Telegram account to start aggregating your feed.",
+            "loading": "Loading login form..."
+        }
+    },
+    "referral": {
+        "title": "Invite Friends",
+        "description": "Invite friends and get 7 days of Premium Advanced for free!",
+        "share": "Share your referral link:",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "stats": "You have referred {count} friends",
+        "existingUserNotice": "Referral bonuses are only available for new users. Since your account is already registered, the referral code was not applied.",
+        "successMessage": "Referral bonus applied! You've received 7 days of Premium Advanced."
+    },
+    "cookies": {
+        "message": "We use cookies to enhance your experience. By continuing to visit this site you agree to our use of cookies.",
+        "accept": "Got it",
+        "learnMore": "Learn more"
+    }
+}

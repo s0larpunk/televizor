@@ -2,6 +2,10 @@
 
 A modern web application that allows you to aggregate messages from multiple Telegram channels into custom feed channels. View your aggregated feeds directly in the Telegram app while managing your feed configurations through a beautiful web interface.
 
+✨ **Vibecoded using [Antigravity](https://antigravity.dev)** ✨
+
+This project represents one of the first open-source applications built predominantly using **vibecoding** techniques. We welcome any feedback, comments, or contributions to help refine this new development workflow and improve the application!
+
 ## Features
 
 - 🔐 **Secure Authentication**: Login with your Telegram account (phone number + OTP, 2FA supported)

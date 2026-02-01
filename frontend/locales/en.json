@@ -354,6 +354,7 @@
     "footer": {
         "description": "Aggregate your favorite Telegram channels into custom feeds.",
         "rights": "All rights reserved.",
+        "openSource": "Open Source & Secure 🛡️",
         "legal": "Legal",
         "businessDetails": "Business Details",
         "russia": "Russian Federation:",
@@ -450,6 +451,7 @@
             "subtitle": "Stop jumping between hundreds of channels. Get a single, chronological feed of everything that matters to you.",
             "getStarted": "Get Started Free",
             "learnMore": "Learn More",
+            "openSource": "Open Source",
             "screenshot": "App Screenshot Placeholder"
         },
         "problem": {

@@ -17,6 +17,17 @@ export default function Footer() {
                             {t('footer.description')}
                         </p>
                         <p>&copy; {new Date().getFullYear()} Televizor. {t('footer.rights')}</p>
+                        <div className="mt-4 flex items-center gap-2 text-xs">
+                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <a
+                                href="https://github.com/s0larpunk/televizor"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-gray-400 hover:text-white transition-colors border-b border-gray-700 hover:border-white pb-0.5"
+                            >
+                                {t('footer.openSource')}
+                            </a>
+                        </div>
                     </div>
 
                     {/* Legal Links */}

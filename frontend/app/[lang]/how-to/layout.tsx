@@ -14,6 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     return {
         title: t.howto?.meta?.title || "How to Use - Televizor",
         description: t.howto?.meta?.description || "Learn how to aggregate your Telegram channels into custom feeds.",
+        alternates: {
+            canonical: `/${lang}/how-to`,
+            languages: {
+                'en': '/en/how-to',
+                'ru': '/ru/how-to',
+                'fa': '/fa/how-to',
+                'pt': '/pt/how-to',
+            },
+        },
     };
 }
 

@@ -55,15 +55,7 @@ class RateLimiter:
             if current_day_count > max_daily:
                 return False
                 
+        # Note: counters are incremented before the check (increment-then-check).
+        # This means denied requests still inflate the counter. This is intentional:
+        # over-counting errs on the side of rate limiting, which is the safer default.
         return True
-
-    @staticmethod
-    def record_message(user_id: str, key: str):
-        """
-        Record a message for rate limiting.
-        Note: In this implementation, check_rate_limit already increments,
-        so this might be redundant unless we want to separate check from increment.
-        For now, we'll assume check_rate_limit is called BEFORE action, and it increments tentatively.
-        If action fails, we could decrement, but for rate limiting it's safer to over-count.
-        """
-        pass 

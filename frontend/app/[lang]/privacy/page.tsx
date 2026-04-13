@@ -35,81 +35,81 @@ export default function PrivacyPolicy() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-950 text-white">
+        <div className="min-h-screen flex flex-col bg-surface-0 text-text-primary">
             {isAuthenticated ? (
                 <Navigation subscription={subscription} />
             ) : (
                 <Navbar />
             )}
 
-            <main className="container mx-auto px-6 pb-20 flex-grow">
-                <div className="max-w-4xl mx-auto prose prose-invert">
-                    <h1 className="text-4xl font-bold mb-8">{t('privacy.title')}</h1>
+            <main className="container mx-auto px-6 pt-32 pb-20 flex-grow">
+                <div className="max-w-3xl mx-auto">
+                    <h1 className="font-[family-name:var(--font-display)] text-3xl font-700 mb-8">{t('privacy.title')}</h1>
 
-                    <p className="text-gray-400 mb-8">{t('privacy.lastUpdated')} {new Date().toLocaleDateString()}</p>
+                    <p className="text-text-tertiary mb-8 text-sm">{t('privacy.lastUpdated')} {new Date().toLocaleDateString()}</p>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.intro.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.intro.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('privacy.intro.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.data.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.data.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-3">
                             {t('privacy.data.text')}
                         </p>
-                        <ul className="list-disc pl-6 text-gray-300 space-y-2">
-                            <li><strong>{t('privacy.data.identity')}</strong></li>
-                            <li><strong>{t('privacy.data.contact')}</strong></li>
-                            <li><strong>{t('privacy.data.technical')}</strong></li>
-                            <li><strong>{t('privacy.data.usage')}</strong></li>
+                        <ul className="list-disc ps-6 text-text-secondary text-sm space-y-2">
+                            <li><strong className="text-text-primary font-500">{t('privacy.data.identity')}</strong></li>
+                            <li><strong className="text-text-primary font-500">{t('privacy.data.contact')}</strong></li>
+                            <li><strong className="text-text-primary font-500">{t('privacy.data.technical')}</strong></li>
+                            <li><strong className="text-text-primary font-500">{t('privacy.data.usage')}</strong></li>
                         </ul>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.telethon.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.telethon.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('privacy.telethon.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.usage.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.usage.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-3">
                             {t('privacy.usage.text')}
                         </p>
-                        <ul className="list-disc pl-6 text-gray-300 space-y-2">
+                        <ul className="list-disc ps-6 text-text-secondary text-sm space-y-2">
                             <li>{t('privacy.usage.contract')}</li>
                             <li>{t('privacy.usage.legitimate')}</li>
                             <li>{t('privacy.usage.legal')}</li>
                         </ul>
                     </section>
 
-                    <section className="mb-12 bg-slate-900/50 p-6 rounded-xl border border-white/10">
-                        <h2 className="text-2xl font-bold mb-4 text-indigo-400">{t('privacy.consent.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10 bg-surface-1 p-5 rounded-md border border-surface-3">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3 text-accent">{t('privacy.consent.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-3">
                             {t('privacy.consent.text1')}
                         </p>
-                        <p className="text-gray-300 mb-4">
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('privacy.consent.text2')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.security.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.security.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('privacy.security.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('privacy.contact.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('privacy.contact.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-3">
                             {t('privacy.contact.text')}
                         </p>
-                        <div className="bg-slate-900 p-4 rounded-lg text-gray-300">
+                        <div className="bg-surface-1 p-4 rounded-md border border-surface-3 text-text-secondary text-sm">
                             <p>{t('privacy.contact.email')}</p>
                         </div>
                     </section>

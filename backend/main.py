@@ -91,15 +91,57 @@ async def lifespan(app: FastAPI):
     try:
         Base.metadata.create_all(bind=engine)
         logger.info(f"✓ Successfully created {len(Base.metadata.tables)} tables")
-        
-        # Verify tables were created
+
+        # Apply schema migrations for existing tables
+        # (create_all only creates missing tables, it won't add indexes/constraints to existing ones)
         with engine.connect() as conn:
-            if 'postgresql' in str(engine.url):
+            is_postgres = 'postgresql' in str(engine.url)
+
+            if is_postgres:
                 result = conn.execute(text("SELECT tablename FROM pg_tables WHERE schemaname='public'"))
                 tables = [row[0] for row in result]
                 logger.info(f"PostgreSQL tables: {tables}")
+
+                migrations = [
+                    "CREATE INDEX IF NOT EXISTS ix_feeds_user_id ON feeds (user_id)",
+                    "CREATE INDEX IF NOT EXISTS ix_feeds_active ON feeds (active)",
+                    "CREATE INDEX IF NOT EXISTS ix_web_sessions_phone ON web_sessions (phone)",
+                    """DO $$ BEGIN
+                        ALTER TABLE user_sessions
+                            ADD CONSTRAINT uq_user_session_phone_instance
+                            UNIQUE (user_phone, instance_id);
+                    EXCEPTION WHEN duplicate_table THEN NULL;
+                    END $$""",
+                    "UPDATE feeds SET name = 'Unnamed' WHERE name IS NULL",
+                ]
             else:
                 logger.info("Using SQLite database")
+                migrations = [
+                    "CREATE INDEX IF NOT EXISTS ix_feeds_user_id ON feeds (user_id)",
+                    "CREATE INDEX IF NOT EXISTS ix_feeds_active ON feeds (active)",
+                    "CREATE INDEX IF NOT EXISTS ix_web_sessions_phone ON web_sessions (phone)",
+                    "UPDATE feeds SET name = 'Unnamed' WHERE name IS NULL",
+                ]
+
+            for sql in migrations:
+                try:
+                    conn.execute(text(sql))
+                except Exception as e:
+                    logger.warning(f"Migration skipped (may already exist): {e}")
+            conn.commit()
+            logger.info("✓ Schema migrations applied")
+        # Cleanup expired web sessions
+        with engine.connect() as conn:
+            try:
+                expired_count = conn.execute(
+                    text("DELETE FROM web_sessions WHERE expires_at < :now"),
+                    {"now": datetime.utcnow()}
+                ).rowcount
+                conn.commit()
+                if expired_count:
+                    logger.info(f"✓ Cleaned up {expired_count} expired web sessions")
+            except Exception as e:
+                logger.warning(f"Web session cleanup skipped: {e}")
     except Exception as e:
         logger.error(f"Error creating tables: {e}")
         raise
@@ -138,7 +180,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://televizor.ngrok.io", config.FRONTEND_URL], # Add your frontend URL
+    allow_origins=["http://localhost:3000", config.FRONTEND_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -169,6 +211,9 @@ def create_web_session(session_id: str, phone: str, user_identifier: str, phone_
         db.commit()
         db.refresh(session)
         return session
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
@@ -183,6 +228,9 @@ def update_web_session(session_id: str, **kwargs):
             db.refresh(session)
             return session
         return None
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
@@ -191,6 +239,9 @@ def delete_web_session(session_id: str):
     try:
         db.query(WebSession).filter(WebSession.session_id == session_id).delete()
         db.commit()
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
@@ -725,49 +776,38 @@ async def create_feed(
             filters=feed.filters,
             source_filters=feed.source_filters or {}
         )
-        
+
         phone = session.phone
-        
-        # Check subscription limits
         sub_status = user_manager.get_subscription_status(phone)
-        user_feeds = feed_config_manager.get_user_feeds(phone)
-        
-        # Determine if this feed should be active
-        is_premium = sub_status.tier in [SubscriptionTier.PREMIUM, SubscriptionTier.PREMIUM_BASIC, SubscriptionTier.PREMIUM_ADVANCED, SubscriptionTier.TRIAL]
-        is_first_feed = len(user_feeds) == 0
-        
-        # For free users: first feed is active, subsequent feeds are inactive
-        feed_active = is_first_feed if not is_premium else True
-        
-        # Check filters for Free tier
+
+        # Fast-fail: filter permission check before hitting DB
         has_filters = False
         if feed.filters:
             f = feed.filters
-            has_filters = (f.keywords_include or f.keywords_exclude or 
-                f.has_image is not None or f.has_video is not None or 
+            has_filters = (f.keywords_include or f.keywords_exclude or
+                f.has_image is not None or f.has_video is not None or
                 f.max_messages_per_hour is not None or f.max_messages_per_day is not None)
-        
+
         if feed.source_filters:
             has_filters = has_filters or len(feed.source_filters) > 0
-        
+
         if sub_status.tier in [SubscriptionTier.FREE, SubscriptionTier.PREMIUM_BASIC] and has_filters:
             raise HTTPException(
                 status_code=403,
                 detail="Filters are an Advanced Premium feature. Upgrade to Advanced Premium to use filters."
             )
-        
-        new_feed.active = feed_active
-        if not feed_active and not is_premium:
-            new_feed.error = "Free tier limit - Upgrade to activate"
-            
+
+        # create_feed atomically enforces free-tier limits within a single transaction
         logger.debug(f"create_feed: Using phone={redact_phone(phone)} for session_id={session_id}")
         created_feed = feed_config_manager.create_feed(phone, new_feed, tier=sub_status.tier)
-        logger.debug(f"create_feed: Created feed {created_feed.id} for phone={redact_phone(phone)}, active={feed_active}")
-        
+        logger.debug(f"create_feed: Created feed {created_feed.id} for phone={redact_phone(phone)}, active={created_feed.active}")
+
         return {
             "success": True,
             "feed": created_feed.model_dump()
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -977,25 +1017,17 @@ async def import_feeds(
         phone = session.phone
         data = await request.json()
         feeds_to_import = data.get("feeds", [])
-        
+
         if not feeds_to_import:
             raise HTTPException(status_code=400, detail="No feeds found in import data")
-            
-        # Check subscription limits
+
         sub_status = user_manager.get_subscription_status(phone)
-        current_feeds = feed_config_manager.get_user_feeds(phone)
-        
+
         imported_count = 0
         errors = []
-        
+
         for feed_data in feeds_to_import:
-            # Check limit for each feed
-            if sub_status.tier == SubscriptionTier.FREE and (len(current_feeds) + imported_count) >= 1:
-                errors.append(f"Skipped '{feed_data.get('name', 'Unknown')}': Free tier limit reached")
-                continue
-                
             try:
-                # Create feed object (ignoring ID to create new)
                 feed = models.FeedConfig(
                     name=feed_data["name"],
                     source_channel_ids=feed_data["source_channel_ids"],
@@ -1003,26 +1035,29 @@ async def import_feeds(
                     active=feed_data.get("active", True),
                     filters=models.FilterConfig(**feed_data["filters"]) if feed_data.get("filters") else None
                 )
-                
-                # Check filters for Free/Basic tier
+
+                # Fast-fail: filter permission check
                 if sub_status.tier in [SubscriptionTier.FREE, SubscriptionTier.PREMIUM_BASIC] and feed.filters:
                     f = feed.filters
-                    if (f.keywords_include or f.keywords_exclude or 
-                        f.has_image is not None or f.has_video is not None or 
+                    if (f.keywords_include or f.keywords_exclude or
+                        f.has_image is not None or f.has_video is not None or
                         f.max_messages_per_hour is not None or f.max_messages_per_day is not None):
                         errors.append(f"Skipped '{feed.name}': Filters are Advanced Premium only")
                         continue
 
+                # create_feed atomically enforces free-tier limits
                 new_feed = feed_config_manager.create_feed(phone, feed, tier=sub_status.tier)
                 imported_count += 1
             except Exception as e:
                 errors.append(f"Failed to import '{feed_data.get('name', 'Unknown')}': {str(e)}")
-        
+
         return {
             "success": True,
             "imported_count": imported_count,
             "errors": errors
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -1108,7 +1143,10 @@ async def get_tm(request: Request):
 async def notify_admin_subscription(phone: str, tier: str, amount: Any, currency: str, provider: str):
     """Notify admin about new subscription."""
     try:
+        # Support both legacy raw phone and new hashed phone
         admin_phone = config.ADMIN_PHONE
+        if not admin_phone and config.ADMIN_PHONE_HASH:
+            admin_phone = config.ADMIN_PHONE_HASH
         # Look up admin's telegram ID
         user = user_manager.get_user_by_phone(phone)
         if user and user.telegram_id:
@@ -1773,7 +1811,7 @@ async def verify_stripe_payment(
                     tier = SubscriptionTier.PREMIUM_ADVANCED
                     duration_days = 365
 
-                user_manager.upgrade_to_premium(phone, payment_method="stripe", tier=tier, duration_days=duration_days)
+                user_manager.upgrade_to_premium(phone, payment_method="stripe", tier=tier, duration_days=duration_days, payment_id=session_id)
                 logger.info(f"User {phone} upgraded to Premium via Stripe verification (payload: {payload})")
                 await notify_admin_subscription(phone, str(tier), "Standard/Unknown", "EUR", "Stripe (Verification)")
                 return {"success": True, "status": "paid"}
@@ -1781,7 +1819,7 @@ async def verify_stripe_payment(
                 logger.warning(f"Phone mismatch in Stripe verification: {phone} vs {current_phone}")
                 raise HTTPException(status_code=403, detail="Payment does not belong to this user")
         else:
-            return {"success": False, "status": session.get("payment_status")}
+            return {"success": False, "status": stripe_session.get("payment_status")}
             
     except Exception as e:
         logger.error(f"Error verifying Stripe payment: {e}")
@@ -1835,10 +1873,11 @@ async def stripe_webhook(request: Request):
                     
                     # Update local user tier
                     user_manager.upgrade_to_premium(
-                        phone, 
-                        payment_method="stripe", 
+                        phone,
+                        payment_method="stripe",
                         tier=SubscriptionTier.PREMIUM_ADVANCED,
-                        duration_days=0 # Don't extend expiry, just change tier (expiry is managed by Stripe cycle)
+                        duration_days=0, # Don't extend expiry, just change tier (expiry is managed by Stripe cycle)
+                        payment_id=session.get("id")
                     )
                     logger.info(f"Successfully upgraded {phone} to Advanced")
                     await notify_admin_subscription(phone, str(SubscriptionTier.PREMIUM_ADVANCED), 3.00, "EUR", "Stripe (Upgrade)")
@@ -1865,12 +1904,13 @@ async def stripe_webhook(request: Request):
 
                 # Upgrade user to Premium
                 user_manager.upgrade_to_premium(
-                    phone, 
-                    payment_method="stripe", 
-                    tier=tier, 
+                    phone,
+                    payment_method="stripe",
+                    tier=tier,
                     duration_days=duration_days,
                     stripe_customer_id=stripe_customer_id,
-                    stripe_subscription_id=stripe_subscription_id
+                    stripe_subscription_id=stripe_subscription_id,
+                    payment_id=session.get("id")
                 )
                 logger.info(f"User {phone} upgraded to Premium via Stripe")
                 await notify_admin_subscription(phone, str(tier), "Subscription", "EUR", "Stripe")

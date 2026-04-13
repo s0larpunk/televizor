@@ -14,6 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     return {
         title: t.contact?.meta?.title || "Contact Us - Televizor",
         description: t.contact?.meta?.description || "Get in touch with the Televizor team.",
+        alternates: {
+            canonical: `/${lang}/contact`,
+            languages: {
+                'en': '/en/contact',
+                'ru': '/ru/contact',
+                'fa': '/fa/contact',
+                'pt': '/pt/contact',
+            },
+        },
     };
 }
 

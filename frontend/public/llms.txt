@@ -1,0 +1,41 @@
+# Televizor
+
+> Open-source Telegram feed aggregator that combines multiple Telegram channels into a single chronological feed.
+
+## About
+
+Televizor is a privacy-first tool for Telegram power users who follow many channels and want to consolidate them into one unified stream. Instead of switching between dozens of channels, users select their source channels, pick or create a destination channel, and Televizor forwards messages in chronological order. It is open source under the GPL-3 license and available at https://televizor.click.
+
+Televizor is designed for news aggregation, crypto and finance monitoring, academic research, content curation, and any workflow that benefits from merging multiple Telegram sources into a single readable feed.
+
+## Key Features
+
+- Combine multiple Telegram channels into one chronological feed
+- Keyword filters to include or exclude messages matching specific terms
+- Media filters to control which message types (text, images, video, documents) are forwarded
+- Rate limiting to control message flow and avoid notification overload
+- Multi-language interface supporting English, Russian, Farsi, and Portuguese
+- Free tier with 1 feed (no filters); Premium Basic and Premium Advanced tiers with unlimited feeds and full filter capabilities
+
+## Privacy & Security
+
+- No message storage: Televizor does not store, log, or retain any message content
+- Session-based authentication only; no passwords are stored by the service
+- Built on Telethon, an open-source Python library that connects to Telegram via the MTProto protocol
+- No third-party analytics or tracking of message data
+- Full source code is publicly auditable on GitHub
+
+## Technical Details
+
+- Frontend: Next.js (React)
+- Backend: FastAPI (Python)
+- Database: PostgreSQL
+- Caching and task queue: Redis
+- Telegram integration: Telethon (MTProto)
+- License: GPL-3
+
+## Links
+
+- Website: https://televizor.click
+- Source code: https://github.com/s0larpunk/televizor
+- License: GPL-3

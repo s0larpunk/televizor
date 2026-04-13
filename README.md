@@ -1,215 +1,246 @@
-# Telegram Feed Aggregator
+# Televizor
 
-A modern web application that allows you to aggregate messages from multiple Telegram channels into custom feed channels. View your aggregated feeds directly in the Telegram app while managing your feed configurations through a beautiful web interface.
+Open-source Telegram feed aggregator. Combines multiple Telegram channels into a single chronological feed.
 
-✨ **Vibecoded using [Antigravity](https://antigravity.dev)** ✨
+**Live:** [televizor.click](https://televizor.click)
 
-This project represents one of the first open-source applications built predominantly using **vibecoding** techniques. We welcome any feedback, comments, or contributions to help refine this new development workflow and improve the application!
+## What It Does
+
+You pick source channels, create or pick a destination channel, and Televizor forwards messages in real-time. No algorithms, no message storage, no tracking. Your feed, your rules.
 
 ## Features
 
-- 🔐 **Secure Authentication**: Login with your Telegram account (phone number + OTP, 2FA supported)
-- 📱 **Phone-Compatible UI**: Responsive design that works perfectly on mobile devices
-- 📡 **Real-time Forwarding**: Messages are automatically forwarded from source channels to your feed channel
-- 🎯 **Multiple Feeds**: Create and manage multiple feed configurations
-- ⚡ **No Media Storage**: Messages are forwarded directly within Telegram - no server storage required
-- 🎨 **Modern UI**: Beautiful dark theme with smooth animations
+- **Chronological feed** from any number of Telegram channels
+- **Keyword filters** — include or exclude messages matching specific terms
+- **Media filters** — control which message types get forwarded (text, images, video, documents)
+- **Rate limiting** — cap high-volume channels to N messages per hour/day
+- **Multi-language UI** — English, Russian, Farsi (RTL), Portuguese
+- **Self-hostable** — run it on your own hardware
+- **Referral program** — gift a friend 1 week of Premium, get 1 week free yourself
 
 ## Architecture
 
-### Backend (Python + FastAPI + Telethon)
-- RESTful API for authentication, channel management, and feed configuration
-- Background worker that listens to source channels and forwards messages
-- Session-based authentication with secure cookie storage
-- JSON file-based persistence for feed configurations
+```
+┌─────────────┐     ┌──────────────┐     ┌────────────┐
+│   Next.js   │────▶│   FastAPI    │────▶│ PostgreSQL │
+│  Frontend   │◀────│   Backend    │◀────│            │
+└─────────────┘     └──────┬───────┘     └────────────┘
+                           │
+                    ┌──────┴───────┐     ┌────────────┐
+                    │ Feed Worker  │────▶│   Redis    │
+                    │  (Telethon)  │     │            │
+                    └──────────────┘     └────────────┘
+```
 
-### Frontend (Next.js + React + TypeScript)
-- Server-side rendering for optimal performance
-- Responsive design with mobile-first approach
-- Real-time feed management interface
-- Multi-step feed creation wizard
+- **Frontend:** Next.js (App Router), Tailwind CSS v4, OKLCH color system
+- **Backend:** FastAPI (Python), async
+- **Database:** PostgreSQL
+- **Cache/Queue:** Redis
+- **Telegram:** Telethon (MTProto user client protocol)
 
-## Prerequisites
+### Why Telethon (MTProto) Instead of Bot API
 
-- **Python 3.8+**
-- **Node.js 18+**
-- **Telegram API Credentials** (get from https://my.telegram.org)
+Bot API can only access channels where the bot is an admin. Telethon uses the same protocol as the Telegram app itself, so it can read any channel you're subscribed to. This is the key architectural decision.
 
-## Setup Instructions
+### Feed Worker
+
+- Event-driven via `events.NewMessage` (not polling)
+- Album debouncing with `grouped_id` (2-second timer)
+- `SELECT FOR UPDATE` for race condition prevention
+- Atomic SQL increments for referral counts
+
+## Pricing
+
+| Tier | Price | What You Get |
+|------|-------|--------------|
+| Free | €0 | 1 feed, no filters |
+| Premium Basic | €2/mo (₽200 / ⭐150) | Unlimited feeds |
+| Premium Advanced | €3/mo (₽300 / ⭐250) | Unlimited feeds + all filters + rate limiting |
+
+Yearly plans available at 20% discount. 3-day free trial, no card required.
+
+**Payment methods:** Stripe, T-Bank, Telegram Stars, Crypto (Coinbase).
+
+## Self-Hosting
+
+### Prerequisites
+
+- Python 3.8+
+- Node.js 18+
+- PostgreSQL
+- Redis
+- Telegram API credentials ([my.telegram.org](https://my.telegram.org))
 
 ### 1. Get Telegram API Credentials
 
-1. Go to https://my.telegram.org
-2. Log in with your phone number
-3. Click on "API development tools"
-4. Create a new application
-5. Note down your `api_id` and `api_hash`
+1. Go to [my.telegram.org](https://my.telegram.org)
+2. Log in → "API development tools" → Create application
+3. Note your `api_id` and `api_hash`
 
-### 2. Backend Setup
+### 2. Environment Variables
+
+Create `.env` in `backend/`:
+
+```env
+TELEGRAM_API_ID=your_api_id
+TELEGRAM_API_HASH=your_api_hash
+TELEGRAM_BOT_TOKEN=your_bot_token
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/televizor
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# Frontend URL (for CORS)
+FRONTEND_URL=http://localhost:3000
+
+# Payment providers (all optional)
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+TBANK_TERMINAL_KEY=
+TBANK_PASSWORD=
+COINBASE_API_KEY=
+COINBASE_WEBHOOK_SECRET=
+
+# Admin notifications (use hash for privacy)
+# ADMIN_PHONE=+1234567890
+ADMIN_PHONE_HASH=  # python -c "import hashlib; print(hashlib.sha256(b'+1234567890').hexdigest())"
+
+# Session encryption (recommended)
+# SESSION_ENCRYPTION_KEY=  # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+### 3. Backend
 
 ```bash
 cd backend
-
-# Create virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install fastapi uvicorn telethon python-dotenv
-
-# Create .env file
-cp .env.example .env
-
-# Edit .env and add your Telegram credentials
-# TELEGRAM_API_ID=your_api_id
-# TELEGRAM_API_HASH=your_api_hash
-```
-
-### 3. Frontend Setup
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# The frontend is already configured to proxy API requests to the backend
-```
-
-### 4. Running the Application
-
-**Terminal 1 - Backend:**
-```bash
-cd backend
 source venv/bin/activate
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-**Terminal 2 - Frontend:**
+### 4. Frontend
+
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-The application will be available at:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
+App at `http://localhost:3000`, API at `http://localhost:8000`.
 
-## Usage
+## Database Migrations
 
-### 1. Login
-1. Open http://localhost:3000
-2. Enter your phone number (with country code, e.g., +1234567890)
-3. Enter the verification code sent to your Telegram app
-4. If you have 2FA enabled, enter your password
+No Alembic migrations are set up. The app uses `create_all` on startup, which creates new tables but won't add columns to existing ones.
 
-### 2. Create a Feed
-1. Click "Create New Feed"
-2. **Step 1**: Select source channels (the channels you want to aggregate)
-3. **Step 2**: Choose or create a destination channel (where messages will be forwarded)
-4. **Step 3**: Name your feed
-5. Click "Create Feed"
+For schema changes on an existing database, run ALTER TABLE statements directly:
 
-### 3. Manage Feeds
-- **Start/Pause**: Toggle feed activity
-- **Delete**: Remove a feed configuration
-- **View**: See source and destination channels for each feed
-
-### 4. View Your Feed
-Open the Telegram app and navigate to your destination channel to see the aggregated messages!
+```sql
+-- Example: columns added for payment idempotency and downgrade scheduling
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_processed_payment_id VARCHAR;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pending_downgrade_tier VARCHAR;
+```
 
 ## Project Structure
 
 ```
-telegram_feed/
+televizor/
 ├── backend/
-│   ├── main.py              # FastAPI application with all endpoints
-│   ├── telegram_client.py   # Telethon client manager
-│   ├── feed_manager.py      # Feed configuration persistence
-│   ├── feed_worker.py       # Background message forwarding worker
-│   ├── models.py            # Pydantic models
-│   ├── config.py            # Configuration loader
-│   ├── .env.example         # Environment variables template
-│   └── sessions/            # Telegram session files (auto-created)
+│   ├── main.py                # FastAPI app + all API routes
+│   ├── feed_worker.py         # Background message forwarding (Telethon)
+│   ├── feed_manager.py        # Feed CRUD operations
+│   ├── user_manager.py        # Subscription/auth/referral logic
+│   ├── sql_models.py          # SQLAlchemy models
+│   ├── models.py              # Pydantic schemas
+│   ├── config.py              # Environment config
+│   ├── database.py            # DB engine/session
+│   ├── redis_client.py        # Redis connection
+│   ├── telegram_client.py     # Telethon client manager
+│   ├── stripe_payment.py      # Stripe integration
+│   ├── tbank_payment.py       # T-Bank integration
+│   ├── telegram_payment.py    # Telegram Stars integration
+│   ├── coinbase_payment.py    # Coinbase integration
+│   └── requirements.txt
 │
 └── frontend/
     ├── app/
-    │   ├── page.tsx         # Login page
-    │   ├── dashboard/
-    │   │   └── page.tsx     # Dashboard with feed management
-    │   ├── layout.tsx       # Root layout
-    │   └── globals.css      # Global styles
-    ├── lib/
-    │   └── api.ts           # API client
-    └── next.config.ts       # Next.js configuration
+    │   ├── [lang]/             # i18n dynamic route (en/ru/fa/pt)
+    │   │   ├── page.tsx        # Landing page
+    │   │   ├── dashboard/      # Feed management
+    │   │   ├── subscription/   # Pricing & payment
+    │   │   ├── how-to/         # Getting started guide
+    │   │   ├── contact/        # Contact page
+    │   │   ├── privacy/        # Privacy policy
+    │   │   └── terms/          # Terms of service
+    │   ├── globals.css         # Design tokens + animations
+    │   ├── sitemap.ts          # Dynamic sitemap
+    │   └── robots.ts           # Dynamic robots.txt
+    ├── components/             # Reusable components
+    ├── contexts/               # React contexts (locale, etc.)
+    ├── locales/                # Translation files (en/ru/fa/pt)
+    ├── lib/                    # API client, utilities
+    └── public/
+        ├── llms.txt            # AI discoverability
+        └── robots.txt          # Static robots fallback
 ```
 
 ## API Endpoints
 
-### Authentication
-- `POST /api/auth/send-code` - Send verification code
-- `POST /api/auth/verify-code` - Verify code and login
-- `POST /api/auth/verify-password` - Verify 2FA password
-- `GET /api/auth/status` - Check authentication status
-- `POST /api/auth/logout` - Logout
+### Auth
+- `POST /api/auth/send-code` — Send verification code
+- `POST /api/auth/verify-code` — Verify code + login
+- `POST /api/auth/verify-password` — 2FA password
+- `GET /api/auth/status` — Check auth status
+- `POST /api/auth/logout` — Logout
 
 ### Channels
-- `GET /api/channels/list` - List user's channels
-- `POST /api/channels/create` - Create new channel
+- `GET /api/channels/list` — List your channels
+- `POST /api/channels/create` — Create new channel
 
 ### Feeds
-- `GET /api/feeds/list` - List all feeds
-- `POST /api/feeds/create` - Create new feed
-- `PUT /api/feeds/{feed_id}` - Update feed
-- `DELETE /api/feeds/{feed_id}` - Delete feed
-- `POST /api/feeds/{feed_id}/toggle` - Start/stop feed
+- `GET /api/feeds/list` — List feeds
+- `POST /api/feeds/create` — Create feed
+- `PUT /api/feeds/{id}` — Update feed
+- `DELETE /api/feeds/{id}` — Delete feed
+- `POST /api/feeds/{id}/toggle` — Start/stop feed
+
+### Subscription
+- `GET /api/subscription/status` — Current plan
+- `POST /api/subscription/activate-trial` — Start 3-day trial
+- `POST /api/payment/stripe-checkout` — Stripe checkout session
+- `POST /api/payment/tbank-init` — T-Bank payment
+- `POST /api/payment/stars-invoice` — Telegram Stars invoice
+- `POST /api/payment/coinbase-charge` — Coinbase charge
+
+### Referral
+- `GET /api/referral/info` — Referral link + stats
+
+## Privacy
+
+- **Zero message storage** — messages forwarded in real-time, never persisted
+- **Session-based auth** — phone authenticates directly with Telegram via MTProto
+- **No content analytics** — we don't read, log, or analyze message content
+- **Full source audit** — every line is public
+- **Self-host option** — run on your own infra if you trust nobody
 
 ## Security Notes
 
-- Session files are stored locally in `backend/sessions/`
-- Cookies are HTTP-only and use SameSite protection
-- Never commit `.env` or session files to version control
-- In production, use Redis for session storage instead of in-memory storage
-
-## Troubleshooting
-
-### "Not authenticated" errors
-- Make sure you've completed the login flow
-- Check that cookies are enabled in your browser
-- Try logging out and logging in again
-
-### Messages not forwarding
-- Verify the feed is marked as "Active"
-- Check that you have permission to read from source channels
-- Ensure you're an admin of the destination channel
-- Check backend logs for errors
-
-### Backend won't start
-- Verify Python dependencies are installed
-- Check that `.env` file has valid Telegram credentials
-- Ensure port 8000 is not in use
-
-## Future Enhancements
-
-- [ ] Message filtering (by keyword, media type, etc.)
-- [ ] Scheduled feed activation
-- [ ] Feed analytics and statistics
-- [ ] Export/import feed configurations
-- [ ] Multi-user support with database
-- [ ] Docker deployment
-
-## License
-
-GNU General Public License v3.0
-
-## Privacy & Security
-
-We take privacy seriously. This project is designed with data minimization in mind:
-
-- **No Message Storage**: Messages are not stored on our servers. The application acts as a real-time relay, forwarding messages directly from source to destination via the Telegram API.
-- **Log Redaction**: Sensitive information (such as phone numbers) is redacted in application logs to prevent accidental exposure.
-- **Direct Forwarding**: Authenticated sessions are used strictly for the purpose of forwarding messages based on your configured feeds.
+- Session files in `backend/sessions/` — never commit these
+- `.env` contains secrets — never commit
+- Cookies are HTTP-only with SameSite protection
+- Redis used for session storage in production
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions welcome. Areas where help is needed:
+
+- Additional locale translations (Hindi, Urdu, Arabic)
+- Docker Compose setup
+- Additional filter types
+- Test coverage
+
+## License
+
+[GNU General Public License v3.0](LICENSE)

@@ -270,8 +270,17 @@ class TelegramManager:
 _active_clients: Dict[str, TelegramManager] = {}
 
 def get_telegram_manager(user_id: str, session_string: str = None) -> TelegramManager:
-    """Get or create a TelegramManager for a user."""
-    if user_id not in _active_clients:
+    """Get or create a TelegramManager for a user.
+    If a session_string is provided and differs from the cached one, replace the cached client.
+    """
+    if user_id in _active_clients:
+        existing = _active_clients[user_id]
+        # Replace if new session_string provided and differs from cached
+        if session_string and session_string != existing.session_string:
+            logger.info(f"Session string changed for {user_id}, replacing cached client")
+            # Don't await disconnect here — caller handles async context
+            _active_clients[user_id] = TelegramManager(user_id, session_string)
+    else:
         _active_clients[user_id] = TelegramManager(user_id, session_string)
     return _active_clients[user_id]
 

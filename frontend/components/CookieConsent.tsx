@@ -23,18 +23,18 @@ export default function CookieConsent() {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-white/10 p-4 z-50 shadow-lg animate-slide-up">
+        <div className="fixed bottom-0 left-0 right-0 bg-surface-1 border-t border-surface-3 p-4 z-50 animate-slide-up">
             <div className="container mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="text-gray-300 text-sm text-center md:text-left">
+                <div className="text-text-secondary text-sm text-center md:text-start">
                     {t('cookies.message')}
                     {' '}
-                    <Link href="/privacy" className="text-indigo-400 hover:text-indigo-300 underline">
+                    <Link href="/privacy" className="text-accent hover:text-accent-hover underline">
                         {t('cookies.learnMore')}
                     </Link>
                 </div>
                 <button
                     onClick={handleAccept}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors whitespace-nowrap"
+                    className="bg-accent hover:bg-accent-hover text-surface-0 px-5 py-2 rounded-md font-600 transition-colors whitespace-nowrap text-sm"
                 >
                     {t('cookies.accept')}
                 </button>

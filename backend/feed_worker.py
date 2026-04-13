@@ -453,19 +453,19 @@ class FeedWorker:
                 logger.info(f"Marking feeds {feed_ids} with error ERR_DESTINATION_DELETED")
                 try:
                     with SessionLocal() as db:
-                        db.query(Feed).filter(Feed.id.in_(feed_ids)).update(
-                            {"error": "ERR_DESTINATION_DELETED", "active": False}, 
+                        db.query(Feed).filter(
+                            Feed.id.in_(feed_ids),
+                            Feed.destination_channel_id == destination_channel_id
+                        ).update(
+                            {"error": "ERR_DESTINATION_DELETED", "active": False},
                             synchronize_session=False
                         )
                         db.commit()
                 except Exception as db_err:
                     logger.error(f"Failed to update feed error status: {db_err}")
-                    
+
         except Exception as e:
             logger.error(f"Failed to forward message to {destination_channel_id}: {e}")
-            
-        except Exception as e:
-            logger.error(f"Error forwarding message {message_id} to {destination_channel_id}: {e}")
 
 
 # Global worker instance

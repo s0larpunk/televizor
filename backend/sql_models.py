@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Integer, String, JSON, DateTime, ForeignKey, BigInteger
+from sqlalchemy import Boolean, Column, Integer, String, JSON, DateTime, ForeignKey, BigInteger, UniqueConstraint
 from sqlalchemy.orm import relationship
 from database import Base
 import datetime
@@ -14,9 +14,11 @@ class User(Base):
     payment_method = Column(String, nullable=True)  # stripe, tbank, stars, crypto
     stripe_customer_id = Column(String, nullable=True)
     stripe_subscription_id = Column(String, nullable=True)
+    last_processed_payment_id = Column(String, nullable=True)  # Idempotency key for payment processing
+    pending_downgrade_tier = Column(String, nullable=True)  # Tier to downgrade to when subscription expires
     session_string = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    
+
     referral_code = Column(String, unique=True, index=True, nullable=True)
     referred_by = Column(String, ForeignKey("users.phone", ondelete="SET NULL"), nullable=True)
     referral_count = Column(Integer, default=0)
@@ -27,11 +29,11 @@ class Feed(Base):
     __tablename__ = "feeds"
 
     id = Column(String, primary_key=True, index=True)
-    user_id = Column(String, ForeignKey("users.phone", ondelete="CASCADE"))
-    name = Column(String)
+    user_id = Column(String, ForeignKey("users.phone", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String, nullable=False)
     source_channel_ids = Column(JSON)  # List of integers
-    destination_channel_id = Column(BigInteger)
-    active = Column(Boolean, default=True)
+    destination_channel_id = Column(BigInteger, nullable=False)
+    active = Column(Boolean, default=True, index=True)
     delay_enabled = Column(Boolean, default=True)
     filters = Column(JSON, nullable=True)
     source_filters = Column(JSON, nullable=True)
@@ -42,6 +44,9 @@ class Feed(Base):
 
 class UserSession(Base):
     __tablename__ = "user_sessions"
+    __table_args__ = (
+        UniqueConstraint("user_phone", "instance_id", name="uq_user_session_phone_instance"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_phone = Column(String, ForeignKey("users.phone", ondelete="CASCADE"), nullable=False)
@@ -60,7 +65,7 @@ class WebSession(Base):
     __tablename__ = "web_sessions"
 
     session_id = Column(String, primary_key=True, index=True)
-    phone = Column(String, nullable=True)
+    phone = Column(String, nullable=True, index=True)
     user_identifier = Column(String, nullable=True)
     phone_code_hash = Column(String, nullable=True)
     authenticated = Column(Boolean, default=False)
@@ -68,3 +73,11 @@ class WebSession(Base):
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     expires_at = Column(DateTime)
 
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_phone = Column(String, index=True)  # hashed phone
+    action = Column(String, nullable=False)   # "upgrade", "downgrade", "referral_bonus", "trial_start", "session_save"
+    details = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)

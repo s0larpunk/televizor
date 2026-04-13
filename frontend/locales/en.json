@@ -13,6 +13,7 @@
     },
     "auth": {
         "signIn": "Sign In",
+        "getStarted": "Get Started",
         "welcomeBack": "Welcome Back",
         "signInToManage": "Sign in to manage your feeds",
         "phoneNumber": "Phone Number",
@@ -22,7 +23,7 @@
         "twoStepVerification": "Two-Step Verification",
         "enterCloudPassword": "Enter your cloud password",
         "unlockAccount": "Unlock Account",
-        "secureConnection": "Securely connected via Telethon • No data stored",
+        "secureConnection": "Direct connection to Telegram via MTProto • Zero message storage • 100% open source",
         "sendCode": "Send Code",
         "verifyCode": "Verify Code",
         "includeCountryCode": "Include country code (e.g., +1 for US)",
@@ -264,7 +265,8 @@
         },
         "telethon": {
             "title": "How It Works (Security & Telethon)",
-            "text": "Televizor uses the open-source Telethon library to interact with Telegram's MTProto API. When you log in, you authenticate directly with Telegram. We receive a session string which is securely stored and used to maintain a connection to Telegram on your behalf. This allows our service to listen for new messages in your source channels and forward them to your destination feed. We do not have access to your private chats, contacts, or other personal data not relevant to the service's functionality."
+            "text": "Televizor uses the open-source Telethon library to interact with Telegram's MTProto API. When you log in, you authenticate directly with Telegram. We receive a session string which is securely stored and used to maintain a connection to Telegram on your behalf. This allows our service to listen for new messages in your source channels and forward them to your destination feed. We do not have access to your private chats, contacts, or other personal data not relevant to the service's functionality.",
+            "openSource": "Don't just take our word for it. Our entire codebase is open source and available for audit on GitHub."
         },
         "createFeed": {
             "title": "Creating a Feed",
@@ -341,6 +343,11 @@
         "business": {
             "title": "Business Inquiries",
             "text": "For partnership opportunities, enterprise plans, or business-related questions, please reach out to:"
+        },
+        "github": {
+            "title": "Open Source",
+            "text": "Found a bug or want to contribute? Check out our repository.",
+            "button": "Visit GitHub"
         }
     },
     "common": {
@@ -446,24 +453,55 @@
         }
     },
     "landing": {
+        "meta": {
+            "title": "Televizor — Open Source Telegram Feed Aggregator",
+            "description": "Aggregate your Telegram channels into a single feed. Open source, privacy-first, self-hostable. Free tier available."
+        },
+        "openSource": {
+            "title": "Audit Everything",
+            "text": "Every line of code — frontend, backend, and infrastructure — is public on GitHub. Audit it yourself, contribute improvements, or self-host the entire stack on your own server. No trust required.",
+            "button": "View Source Code"
+        },
+        "trust": {
+            "title": "We Don't Want Your Data",
+            "subtitle": "We built this for ourselves. We're paranoid too.",
+            "items": {
+                "noStorage": {
+                    "title": "We Forget Everything",
+                    "desc": "Messages are forwarded in real-time and instantly discarded. No logs. No storage. No record it ever happened."
+                },
+                "openSource": {
+                    "title": "100% Open Source",
+                    "desc": "Every line of code is public on GitHub. Audit it, fork it, self-host it. No black boxes."
+                },
+                "sessionOnly": {
+                    "title": "Session-Based Auth",
+                    "desc": "We use Telegram's own MTProto protocol via Telethon. Your phone number authenticates directly with Telegram, not with us."
+                },
+                "selfHost": {
+                    "title": "Self-Host Option",
+                    "desc": "Don't trust anyone? Run Televizor on your own server. The entire stack is open source and documented."
+                }
+            }
+        },
         "hero": {
-            "title": "Tame Your Telegram Chaos",
-            "subtitle": "Stop jumping between hundreds of channels. Get a single, chronological feed of everything that matters to you.",
-            "getStarted": "Get Started Free",
+            "title": "Cut Through the Noise",
+            "subtitle": "Hundreds of Telegram channels. One feed. No algorithm. Open source and privacy-first.",
+            "getStarted": "Jump In — It's Free",
             "learnMore": "Learn More",
             "openSource": "Open Source",
             "screenshot": "App Screenshot Placeholder"
         },
         "problem": {
-            "title": "Drowning in Unread Badges?",
-            "text1": "We all love Telegram. It's fast, secure, and full of amazing content. But as you follow more channels, it becomes impossible to keep up.",
-            "text2": "Folders help, but you still have to click through each channel individually to see what's new. It's tedious, time-consuming, and you inevitably miss important updates in the noise.",
+            "title": "The Unread Hellscape",
+            "text1": "Telegram is the best messenger on the planet. But as a content reader, it's a disaster. The more channels you follow, the more you miss.",
+            "text2": "Folders don't fix it. You still click through each channel one by one, hoping you catch the important stuff before it's buried. You won't.",
             "familiar": "Does this sound familiar?",
-            "anxiety": "The \"Unread\" Anxiety"
+            "anxiety": "99+ Unread"
         },
         "nostalgia": {
-            "title": "Miss the Good Old Days?",
-            "text": "Remember when social media was simple? A single, chronological feed of everything you followed. No algorithms, no jumping around. Just you and your content.",
+            "title": "Remember Chronological?",
+            "text": "Before the algorithm. Before the infinite scroll. You followed things, and you saw them, in order. That's it. That's what we built.",
             "chronological": {
                 "title": "Chronological",
                 "desc": "See posts in the order they were published."
@@ -478,21 +516,54 @@
             }
         },
         "solution": {
-            "tag": "Introducing Televizor",
-            "title": "Your Telegram, Reimagined",
-            "text": "Televizor connects to your Telegram account and aggregates all your channels into a single, beautiful feed. It's the modern solution for the power user.",
+            "tag": "The Fix",
+            "title": "All Signal. No Noise.",
+            "text": "Televizor connects to your Telegram and funnels all your channels into a single stream. Chronological. Filterable. Yours.",
             "features": {
-                "unified": "Unified chronological feed",
-                "filter": "Filter out noise and ads",
+                "unified": "One timeline. Everything in order.",
+                "filter": "Keyword filters to cut the garbage",
                 "group": "Group channels by topic",
-                "readonly": "Read-only mode for safety",
-                "existing": "Works with your existing account"
+                "readonly": "Read-only — nothing gets sent back",
+                "existing": "Works with your existing Telegram account"
             }
         },
         "login": {
-            "title": "Ready to Take Control?",
-            "text": "Sign in with your Telegram account to start aggregating your feed.",
+            "title": "Get In",
+            "text": "Your Telegram phone number. A code in your Telegram app. That's it.",
             "loading": "Loading login form..."
+        },
+        "howItWorks": {
+            "title": "Three Steps. Under 60 Seconds.",
+            "step1": {
+                "title": "Sign In",
+                "desc": "Your Telegram phone number. Code arrives in Telegram, not SMS."
+            },
+            "step2": {
+                "title": "Pick Channels",
+                "desc": "Select sources. Create or pick a destination. Add filters if you want."
+            },
+            "step3": {
+                "title": "Read Your Feed",
+                "desc": "Messages flow in real-time. One stream. Chronological. Done."
+            }
+        },
+        "pricing": {
+            "title": "Simple Pricing",
+            "free": {
+                "label": "Free",
+                "desc": "1 feed, no filters. Forever."
+            },
+            "premium": {
+                "label": "Premium",
+                "desc": "Unlimited feeds, keyword + media filters, rate limiting."
+            },
+            "basicLabel": "Premium Basic",
+            "basicDesc": "Unlimited feeds, no filters.",
+            "advancedLabel": "Premium Advanced",
+            "advancedDesc": "Unlimited feeds + all filters & rate limiting.",
+            "trial": "3-day free trial. No credit card.",
+            "button": "See Plans",
+            "cta": "Log in to explore plans"
         }
     },
     "referral": {

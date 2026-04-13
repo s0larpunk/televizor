@@ -1,14 +1,59 @@
-# Backend
-backend/.env
+# Environment
 **/.env
-backend/users_config.json
-backend/feeds_config.json
-backend/session_*
+**/.env.local
+**/.env.production
+
+# Backend
 backend/__pycache__/
+backend/*.py[cod]
+backend/*$py.class
+backend/venv/
+backend/.venv/
+backend/sessions/
 backend/*.session
 backend/*.session-journal
+backend/users_config.json
+backend/feeds_config.json
+backend/logs.*
+backend/data/
+
 # Frontend
-frontend/.env.local
 frontend/.next/
 frontend/node_modules/
-vk-rss-proxy
+frontend/out.css
+
+# Database
+*.db
+*.db-journal
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude / AI
+.claudeignore
+.impeccable.md
+
+# Project-specific
+LAUNCH_PLAYBOOK.md
+LAUNCH_PLAYBOOK.pdf
+
+# Backups and test artifacts
+*_backup.*
+*_test.xml
+
+# Internal docs and marketing content
+content/
+backend/PAYMENT_SETUP.md
+backend/clean_sessions.sh
+backend/migrate_privacy.py
+
+vk-rss-proxy/

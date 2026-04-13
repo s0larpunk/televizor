@@ -35,77 +35,77 @@ export default function TermsOfService() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-950 text-white">
+        <div className="min-h-screen flex flex-col bg-surface-0 text-text-primary">
             {isAuthenticated ? (
                 <Navigation subscription={subscription} />
             ) : (
                 <Navbar />
             )}
 
-            <main className="container mx-auto px-6 pb-20 flex-grow">
-                <div className="max-w-4xl mx-auto prose prose-invert">
-                    <h1 className="text-4xl font-bold mb-8">{t('terms.title')}</h1>
+            <main className="container mx-auto px-6 pt-32 pb-20 flex-grow">
+                <div className="max-w-3xl mx-auto">
+                    <h1 className="font-[family-name:var(--font-display)] text-3xl font-700 mb-8">{t('terms.title')}</h1>
 
-                    <p className="text-gray-400 mb-8">{t('terms.lastUpdated')} {new Date().toLocaleDateString()}</p>
+                    <p className="text-text-tertiary mb-8 text-sm">{t('terms.lastUpdated')} {new Date().toLocaleDateString()}</p>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('terms.agreement.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('terms.agreement.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('terms.agreement.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12 bg-slate-900/50 p-6 rounded-xl border border-white/10">
-                        <h2 className="text-2xl font-bold mb-4 text-indigo-400">{t('terms.offer.title')}</h2>
+                    <section className="mb-10 bg-surface-1 p-5 rounded-md border border-surface-3">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-4 text-accent">{t('terms.offer.title')}</h2>
 
-                        <h3 className="text-xl font-bold mb-2 text-white">{t('terms.offer.general.title')}</h3>
-                        <p className="text-gray-300 mb-4">
+                        <h3 className="text-base font-600 mb-2 text-text-primary">{t('terms.offer.general.title')}</h3>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-4">
                             {t('terms.offer.general.text')}
                         </p>
 
-                        <h3 className="text-xl font-bold mb-2 text-white">{t('terms.offer.order.title')}</h3>
-                        <p className="text-gray-300 mb-4">
+                        <h3 className="text-base font-600 mb-2 text-text-primary">{t('terms.offer.order.title')}</h3>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-4">
                             {t('terms.offer.order.text')}
                         </p>
 
-                        <h3 className="text-xl font-bold mb-2 text-white">{t('terms.offer.refund.title')}</h3>
-                        <p className="text-gray-300 mb-4">
+                        <h3 className="text-base font-600 mb-2 text-text-primary">{t('terms.offer.refund.title')}</h3>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-4">
                             {t('terms.offer.refund.text')}
                         </p>
 
-                        <h3 className="text-xl font-bold mb-2 text-white">{t('terms.offer.dispute.title')}</h3>
-                        <p className="text-gray-300 mb-4">
+                        <h3 className="text-base font-600 mb-2 text-text-primary">{t('terms.offer.dispute.title')}</h3>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('terms.offer.dispute.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('terms.responsibilities.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('terms.responsibilities.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('terms.responsibilities.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('terms.ip.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('terms.ip.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('terms.ip.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('terms.liability.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('terms.liability.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {t('terms.liability.text')}
                         </p>
                     </section>
 
-                    <section className="mb-12">
-                        <h2 className="text-2xl font-bold mb-4">{t('terms.contact.title')}</h2>
-                        <p className="text-gray-300 mb-4">
+                    <section className="mb-10">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-600 mb-3">{t('terms.contact.title')}</h2>
+                        <p className="text-text-secondary text-sm leading-relaxed mb-3">
                             {t('terms.contact.text')}
                         </p>
-                        <div className="bg-slate-900 p-4 rounded-lg text-gray-300">
+                        <div className="bg-surface-1 p-4 rounded-md border border-surface-3 text-text-secondary text-sm">
                             <p>{t('terms.contact.email')}</p>
                         </div>
                     </section>

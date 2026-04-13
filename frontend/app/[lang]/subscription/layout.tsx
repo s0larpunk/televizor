@@ -14,6 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     return {
         title: t.subscription?.meta?.title || "Subscription Plans - Televizor",
         description: t.subscription?.meta?.description || "Choose the perfect plan for your Telegram feed aggregation needs.",
+        alternates: {
+            canonical: `/${lang}/subscription`,
+            languages: {
+                'en': '/en/subscription',
+                'ru': '/ru/subscription',
+                'fa': '/fa/subscription',
+                'pt': '/pt/subscription',
+            },
+        },
     };
 }
 

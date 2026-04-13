@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Bricolage_Grotesque, Figtree, Vazirmatn } from "next/font/google";
 import "../globals.css";
 import { LocaleProvider } from "@/contexts/LocaleContext";
-
 
 import CookieConsent from "@/components/CookieConsent";
 
@@ -13,21 +13,70 @@ import pt from '@/locales/pt.json';
 
 const translations = { en, ru, fa, pt };
 
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-display',
+  display: 'swap',
+  weight: ['200', '300', '400', '500', '600', '700', '800'],
+});
+
+const figtree = Figtree({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-body',
+  display: 'swap',
+  weight: ['300', '400', '500', '600', '700'],
+});
+
+const vazirmatn = Vazirmatn({
+  subsets: ['arabic'],
+  variable: '--font-farsi',
+  display: 'swap',
+  weight: ['300', '400', '500', '600', '700'],
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   const t = translations[lang as Locale] || translations.en;
 
   return {
-    title: "Televizor",
-    description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds",
+    title: {
+      default: 'Televizor — Telegram Feed Aggregator',
+      template: '%s | Televizor',
+    },
+    description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds. Open source, privacy-first.",
+    metadataBase: new URL('https://televizor.click'),
     alternates: {
-      canonical: `https://televizor.me/${lang}`,
+      canonical: `/${lang}`,
       languages: {
-        'en': 'https://televizor.me/en',
-        'ru': 'https://televizor.me/ru',
-        'fa': 'https://televizor.me/fa',
-        'pt': 'https://televizor.me/pt',
+        'en': '/en',
+        'ru': '/ru',
+        'fa': '/fa',
+        'pt': '/pt',
       },
+    },
+    openGraph: {
+      type: 'website',
+      locale: lang === 'fa' ? 'fa_IR' : lang === 'pt' ? 'pt_BR' : lang === 'ru' ? 'ru_RU' : 'en_US',
+      url: `https://televizor.click/${lang}`,
+      siteName: 'Televizor',
+      title: t.landing?.hero?.title || 'Tame Your Telegram Chaos',
+      description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds.",
+      images: [{
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Televizor — Telegram Feed Aggregator',
+      }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t.landing?.hero?.title || 'Tame Your Telegram Chaos',
+      description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds.",
+      images: ['/og-image.png'],
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
     icons: {
       icon: '/icon.png',
@@ -52,15 +101,42 @@ export default async function RootLayout({
   const { lang } = await params;
   const validLang = (i18n.locales.includes(lang as Locale) ? lang : i18n.defaultLocale) as Locale;
 
+  const isFarsi = validLang === 'fa';
+  const fontClasses = `${bricolage.variable} ${figtree.variable} ${vazirmatn.variable}`;
+
   return (
-    <html lang={validLang} dir={validLang === 'fa' ? 'rtl' : 'ltr'}>
+    <html lang={validLang} dir={isFarsi ? 'rtl' : 'ltr'} className={fontClasses}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <meta name="yandex-verification" content="d79d9c87f84648c6" />
       </head>
-      <body>
+      <body className={isFarsi ? 'font-[var(--font-farsi)]' : ''}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'SoftwareApplication',
+              name: 'Televizor',
+              applicationCategory: 'UtilitiesApplication',
+              operatingSystem: 'Web',
+              description: 'Open source Telegram feed aggregator. Combine multiple Telegram channels into a single chronological feed.',
+              url: 'https://televizor.click',
+              offers: {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'EUR',
+                description: 'Free tier available',
+              },
+              author: {
+                '@type': 'Organization',
+                name: 'Televizor',
+                url: 'https://televizor.click',
+              },
+              isAccessibleForFree: true,
+              license: 'https://github.com/s0larpunk/televizor/blob/main/LICENSE',
+            }),
+          }}
+        />
         <LocaleProvider initialLocale={validLang}>
           {children}
           <CookieConsent />

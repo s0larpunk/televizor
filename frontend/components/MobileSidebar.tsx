@@ -36,38 +36,35 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
     if (!mounted) return null;
 
     return createPortal(
-        <div className={`fixed inset-0 z-[9999] md:hidden transition-all duration-300 ${isOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible delay-300'}`}>
+        <div className={`fixed inset-0 z-[9999] md:hidden transition-all duration-200 ${isOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible delay-200'}`}>
             {/* Backdrop */}
             <div
-                className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
                 onClick={onClose}
             />
 
             {/* Sidebar Content */}
-            <div className={`absolute left-0 top-0 bottom-0 w-[80%] max-w-sm bg-slate-900 border-r border-white/10 shadow-2xl p-6 flex flex-col transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <div className={`absolute top-0 bottom-0 w-[80%] max-w-sm bg-surface-1 p-6 flex flex-col transition-[translate] duration-200 ease-out sidebar-panel ${isOpen ? 'sidebar-visible' : 'sidebar-hidden'}`}>
                 <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-3">
-                        <span className="text-3xl">📺</span>
-                        <h2 className="text-xl font-bold text-white">Televizor</h2>
-                    </div>
+                    <span className="font-[family-name:var(--font-display)] text-lg font-700 text-text-primary">Televizor</span>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-white"
+                        className="text-text-tertiary hover:text-text-primary transition-colors"
                     >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto">
-                    <nav className="flex flex-col gap-2 mb-8">
+                    <nav className="flex flex-col gap-1 mb-8">
                         <button
                             onClick={() => {
                                 router.push('/how-to');
                                 onClose();
                             }}
-                            className="text-left px-4 py-3 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-white transition-colors font-medium"
+                            className="text-start px-4 py-3 rounded-md hover:bg-surface-2 text-text-secondary hover:text-text-primary transition-colors font-500"
                         >
                             {t('nav.howTo')}
                         </button>
@@ -76,7 +73,7 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
                                 router.push('/contact');
                                 onClose();
                             }}
-                            className="text-left px-4 py-3 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-white transition-colors font-medium"
+                            className="text-start px-4 py-3 rounded-md hover:bg-surface-2 text-text-secondary hover:text-text-primary transition-colors font-500"
                         >
                             {t('nav.contact')}
                         </button>
@@ -85,7 +82,7 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
                                 router.push('/privacy');
                                 onClose();
                             }}
-                            className="text-left px-4 py-3 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-white transition-colors font-medium"
+                            className="text-start px-4 py-3 rounded-md hover:bg-surface-2 text-text-secondary hover:text-text-primary transition-colors font-500"
                         >
                             {t('common.privacy')}
                         </button>
@@ -94,15 +91,15 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
                                 router.push('/terms');
                                 onClose();
                             }}
-                            className="text-left px-4 py-3 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-white transition-colors font-medium"
+                            className="text-start px-4 py-3 rounded-md hover:bg-surface-2 text-text-secondary hover:text-text-primary transition-colors font-500"
                         >
                             {t('common.terms')}
                         </button>
                     </nav>
 
-                    <div className="border-t border-white/10 pt-6 mb-8">
-                        <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 px-4">{t('nav.language')}</div>
-                        <div className="grid grid-cols-1 gap-2">
+                    <div className="border-t border-surface-3 pt-6 mb-8">
+                        <div className="text-xs font-600 text-text-tertiary uppercase tracking-wider mb-4 px-4">{t('nav.language')}</div>
+                        <div className="flex flex-col gap-1">
                             {(['en', 'ru', 'fa', 'pt'] as Locale[]).map((lang) => (
                                 <button
                                     key={lang}
@@ -110,13 +107,13 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
                                         setLocale(lang);
                                         onClose();
                                     }}
-                                    className={`text-left px-4 py-3 rounded-xl transition-colors flex items-center gap-3 ${locale === lang
-                                        ? 'bg-indigo-500/20 text-indigo-300'
-                                        : 'text-gray-300 hover:bg-slate-800'
+                                    className={`text-start px-4 py-3 rounded-md transition-colors flex items-center gap-3 ${locale === lang
+                                        ? 'bg-accent/15 text-accent'
+                                        : 'text-text-secondary hover:bg-surface-2'
                                         }`}
                                 >
-                                    <span className="text-xl">{languageFlags[lang]}</span>
-                                    <span className="font-medium">{languageNames[lang]}</span>
+                                    <span className="text-base">{languageFlags[lang]}</span>
+                                    <span className="font-500">{languageNames[lang]}</span>
                                 </button>
                             ))}
                         </div>

@@ -11,7 +11,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 export default function DashboardPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-slate-900">
+            <div className="min-h-screen flex items-center justify-center bg-surface-0">
                 <div className="spinner" style={{ width: '2rem', height: '2rem' }} />
             </div>
         }>
@@ -41,7 +41,6 @@ function DashboardContent() {
     useEffect(() => {
         if (searchParams.get('success') === 'true') {
             setShowSuccessPopup(true);
-            // Clean up URL
             router.replace('/dashboard');
         }
     }, [searchParams, router]);
@@ -84,7 +83,6 @@ function DashboardContent() {
             setChannels(channelsData.channels);
             setSubscription(subData);
 
-            // Fetch referral info separately as it might fail for old users without code (though backend handles it)
             try {
                 const refData = await api.getReferralInfo();
                 setReferralInfo(refData);
@@ -193,7 +191,7 @@ function DashboardContent() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-900">
+            <div className="min-h-screen flex items-center justify-center bg-surface-0">
                 <div className="spinner" style={{ width: '2rem', height: '2rem' }} />
             </div>
         );
@@ -204,17 +202,17 @@ function DashboardContent() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 text-white selection:bg-indigo-500/30">
+        <div className="min-h-screen bg-surface-0 text-text-primary selection:bg-accent/30">
             <Navigation subscription={subscription} />
 
             <main className="container mx-auto pb-8 pt-32 md:pt-8">
                 {/* Global Error Banner */}
                 {feeds.some(f => f.error) && (
-                    <div className="mb-8 mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 animate-fade-in">
-                        <svg className="w-6 h-6 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="mb-8 mt-4 p-4 bg-danger/10 border border-danger/20 rounded-md flex items-center gap-3 animate-fade-in">
+                        <svg className="w-5 h-5 text-danger shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <div className="text-red-200 font-medium">
+                        <div className="text-danger font-500">
                             {t('dashboard.errors.someErrors')}
                         </div>
                     </div>
@@ -222,14 +220,14 @@ function DashboardContent() {
 
                 {/* Trial Expiration Banner */}
                 {subscription?.is_expired && (
-                    <div className="mb-8 p-6 bg-red-500/10 border border-red-500/20 rounded-xl">
-                        <div className="flex items-start gap-4">
-                            <svg className="w-6 h-6 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="mb-8 p-5 bg-danger/10 border border-danger/20 rounded-md">
+                        <div className="flex items-start gap-3">
+                            <svg className="w-5 h-5 text-danger shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                             <div className="flex-1">
-                                <h3 className="text-red-400 font-bold mb-2">{t('dashboard.errors.subscriptionExpired')}</h3>
-                                <p className="text-gray-300">
+                                <h3 className="text-danger font-600 mb-1">{t('dashboard.errors.subscriptionExpired')}</h3>
+                                <p className="text-text-secondary text-sm">
                                     {t('dashboard.errors.expiredMessage')}
                                 </p>
                                 <button onClick={() => router.push('/subscription')} className="btn btn-primary mt-4">
@@ -240,16 +238,16 @@ function DashboardContent() {
                     </div>
                 )}
                 {subscription?.tier === 'trial' && !subscription.is_expired && (
-                    <div className="mt-4 mb-8 p-6 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
-                        <div className="flex items-start gap-4">
-                            <svg className="w-6 h-6 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="mt-4 mb-8 p-5 bg-accent/10 border border-accent/20 rounded-md">
+                        <div className="flex items-start gap-3">
+                            <svg className="w-5 h-5 text-accent shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                             <div className="flex-1">
-                                <h3 className="text-indigo-400 font-bold mb-2">{t('dashboard.trial.active')}</h3>
-                                <p className="text-gray-300">
+                                <h3 className="text-accent font-600 mb-1">{t('dashboard.trial.active')}</h3>
+                                <p className="text-text-secondary text-sm">
                                     {t('dashboard.trial.message')} {new Date(subscription.expiry_date!).toLocaleDateString()}.
-                                    <button onClick={() => router.push('/subscription')} className="ml-2 text-indigo-400 hover:text-indigo-300 underline">
+                                    <button onClick={() => router.push('/subscription')} className="ms-2 text-accent hover:text-accent-hover underline">
                                         {t('dashboard.trial.upgradeNow')}
                                     </button>
                                 </p>
@@ -260,9 +258,9 @@ function DashboardContent() {
 
                 {/* Trial Offer */}
                 {subscription?.tier === 'free' && subscription.trial_available && (
-                    <div className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg shadow-lg p-8 mb-8 text-white animate-fade-in">
-                        <h2 className="text-2xl font-bold mb-4">{t('subscription.trial.title')}</h2>
-                        <p className="mb-6 text-lg opacity-90">
+                    <div className="bg-accent rounded-md p-6 mb-8 text-surface-0 animate-fade-in">
+                        <h2 className="font-[family-name:var(--font-display)] text-xl font-700 mb-3">{t('subscription.trial.title')}</h2>
+                        <p className="mb-5 text-sm opacity-90">
                             {t('subscription.trial.description')}
                         </p>
                         <button
@@ -280,30 +278,27 @@ function DashboardContent() {
                                 }
                             }}
                             disabled={loading}
-                            className="bg-white text-purple-600 px-8 py-3 rounded-full font-bold hover:bg-opacity-90 transition disabled:opacity-50"
+                            className="bg-surface-0 text-accent px-6 py-2.5 rounded-md font-600 hover:bg-surface-1 transition-colors disabled:opacity-50"
                         >
                             {loading ? t('common.loading') : t('subscription.trial.start')}
                         </button>
                     </div>
                 )}
                 {/* Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                    <div className="card p-6 relative overflow-hidden group text-center">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-16 -mt-16 transition-opacity group-hover:opacity-70" />
-                        <div className="text-sm text-gray-400 mb-2 font-medium">{t('dashboard.stats.totalFeeds')}</div>
-                        <div className="text-4xl font-bold text-white">{feeds.length}</div>
+                <div className="grid grid-cols-3 gap-4 mb-10">
+                    <div className="p-5 bg-surface-1 border border-surface-3 rounded-md">
+                        <div className="text-xs text-text-tertiary mb-1 font-500 uppercase tracking-wider">{t('dashboard.stats.totalFeeds')}</div>
+                        <div className="font-[family-name:var(--font-display)] text-3xl font-700 text-text-primary">{feeds.length}</div>
                     </div>
-                    <div className="card p-6 relative overflow-hidden group text-center">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16 transition-opacity group-hover:opacity-70" />
-                        <div className="text-sm text-gray-400 mb-2 font-medium">{t('dashboard.stats.activeFeeds')}</div>
-                        <div className="text-4xl font-bold text-emerald-400">
+                    <div className="p-5 bg-surface-1 border border-surface-3 rounded-md">
+                        <div className="text-xs text-text-tertiary mb-1 font-500 uppercase tracking-wider">{t('dashboard.stats.activeFeeds')}</div>
+                        <div className="font-[family-name:var(--font-display)] text-3xl font-700 text-success">
                             {feeds.filter(f => f.active).length}
                         </div>
                     </div>
-                    <div className="card p-6 relative overflow-hidden group text-center">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-16 -mt-16 transition-opacity group-hover:opacity-70" />
-                        <div className="text-sm text-gray-400 mb-2 font-medium">{t('dashboard.stats.availableChannels')}</div>
-                        <div className="text-4xl font-bold text-white">{channels.length}</div>
+                    <div className="p-5 bg-surface-1 border border-surface-3 rounded-md">
+                        <div className="text-xs text-text-tertiary mb-1 font-500 uppercase tracking-wider">{t('dashboard.stats.availableChannels')}</div>
+                        <div className="font-[family-name:var(--font-display)] text-3xl font-700 text-text-primary">{channels.length}</div>
                     </div>
                 </div>
 
@@ -314,13 +309,13 @@ function DashboardContent() {
 
                 {/* Create Feed Button */}
                 <div className="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <h2 className="text-2xl font-bold text-white w-full md:w-auto">{t('dashboard.title')}</h2>
+                    <h2 className="font-[family-name:var(--font-display)] text-xl font-700 text-text-primary w-full md:w-auto">{t('dashboard.title')}</h2>
                     <div className="flex flex-wrap gap-3 w-full md:w-auto">
                         <button
                             onClick={handleExport}
-                            className="btn bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex-1 md:flex-none whitespace-nowrap"
+                            className="btn bg-surface-2 hover:bg-surface-3 text-text-secondary border border-surface-3 flex-1 md:flex-none whitespace-nowrap"
                         >
-                            <svg className="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 me-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
                             {t('dashboard.buttons.exportFeeds')}
@@ -334,9 +329,9 @@ function DashboardContent() {
                         />
                         <button
                             onClick={handleImportClick}
-                            className="btn bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex-1 md:flex-none whitespace-nowrap"
+                            className="btn bg-surface-2 hover:bg-surface-3 text-text-secondary border border-surface-3 flex-1 md:flex-none whitespace-nowrap"
                         >
-                            <svg className="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 me-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
                             {t('dashboard.buttons.importFeeds')}
@@ -356,42 +351,33 @@ function DashboardContent() {
                                     setEditingFeed(undefined);
                                     setShowCreateModal(true);
                                 }}
-                                className={`btn w-full md:w-auto whitespace-nowrap ${!canCreateFeed ? 'bg-slate-800 text-gray-400 cursor-not-allowed border-slate-700' : 'btn-primary'}`}
+                                className={`btn w-full md:w-auto whitespace-nowrap ${!canCreateFeed ? 'bg-surface-2 text-text-tertiary cursor-not-allowed border-surface-3' : 'btn-primary'}`}
                             >
-                                <svg className="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 me-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                                 </svg>
                                 {t('dashboard.buttons.createNewFeed')}
                                 {!canCreateFeed && (
-                                    <svg className="w-5 h-5 ml-2 inline-block text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <svg className="w-4 h-4 ms-2 inline-block text-warning" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                     </svg>
                                 )}
                             </button>
                             {showPremiumTooltip && (
-                                <div className="absolute top-full right-0 w-72 p-4 bg-slate-800 border border-indigo-500/30 rounded-xl shadow-2xl z-50 animate-fade-in">
-                                    <div className="text-center">
-                                        <div className="w-12 h-12 bg-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                                            <svg className="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                            </svg>
-                                        </div>
-                                        <h4 className="text-white font-bold mb-1 text-lg">{t('dashboard.premium.feature')}</h4>
-                                        <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-                                            {t('dashboard.premium.limitMessage')}
-                                        </p>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                router.push('/subscription');
-                                            }}
-                                            className="w-full text-indigo-400 text-xs font-bold uppercase tracking-wider bg-indigo-500/10 hover:bg-indigo-500/20 py-2 rounded-lg transition-colors cursor-pointer"
-                                        >
-                                            {t('dashboard.premium.clickToUpgrade')}
-                                        </button>
-                                    </div>
-                                    {/* Arrow */}
-                                    <div className="absolute bottom-full right-8 -mb-2 border-8 border-transparent border-b-slate-800" />
+                                <div className="absolute top-full end-0 w-72 p-4 bg-surface-1 border border-surface-3 rounded-md z-50 animate-fade-in">
+                                    <h4 className="text-text-primary font-600 mb-1">{t('dashboard.premium.feature')}</h4>
+                                    <p className="text-text-secondary text-sm mb-3 leading-relaxed">
+                                        {t('dashboard.premium.limitMessage')}
+                                    </p>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push('/subscription');
+                                        }}
+                                        className="w-full text-accent text-xs font-600 uppercase tracking-wider bg-accent/10 hover:bg-accent/15 py-2 rounded-md transition-colors cursor-pointer"
+                                    >
+                                        {t('dashboard.premium.clickToUpgrade')}
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -399,16 +385,14 @@ function DashboardContent() {
                 </div>
 
                 {/* Feeds List */}
-                <div className="grid grid-cols-1 gap-6">
+                <div className="grid grid-cols-1 gap-4">
                     {feeds.length === 0 ? (
-                        <div className="card text-center py-16 border-dashed border-2 border-white/10 bg-transparent">
-                            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-slate-800/50 flex items-center justify-center">
-                                <svg className="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-                                </svg>
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">{t('dashboard.empty.title')}</h3>
-                            <p className="text-gray-400 mb-6 max-w-sm mx-auto">{t('dashboard.empty.message')}</p>
+                        <div className="text-center py-16 border border-dashed border-surface-3 rounded-md bg-transparent">
+                            <svg className="w-8 h-8 text-text-tertiary mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                            </svg>
+                            <h3 className="font-[family-name:var(--font-display)] text-lg font-600 mb-2 text-text-primary">{t('dashboard.empty.title')}</h3>
+                            <p className="text-text-secondary text-sm mb-6 max-w-sm mx-auto">{t('dashboard.empty.message')}</p>
                             <button onClick={() => {
                                 setEditingFeed(undefined);
                                 setShowCreateModal(true);
@@ -455,21 +439,19 @@ function DashboardContent() {
 
             {/* Success Popup */}
             {showSuccessPopup && subscription && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-8 max-w-md w-full shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16" />
-
-                        <div className="text-center relative z-10">
-                            <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <svg className="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+                    <div className="bg-surface-1 border border-success/20 rounded-md p-8 max-w-md w-full">
+                        <div className="text-center">
+                            <div className="w-12 h-12 bg-success/15 rounded-md flex items-center justify-center mx-auto mb-5">
+                                <svg className="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
 
-                            <h3 className="text-2xl font-bold text-white mb-2">{t('dashboard.success.paymentSuccessful')}</h3>
-                            <p className="text-gray-300 mb-6">
+                            <h3 className="font-[family-name:var(--font-display)] text-xl font-700 text-text-primary mb-2">{t('dashboard.success.paymentSuccessful')}</h3>
+                            <p className="text-text-secondary text-sm mb-6">
                                 {t('dashboard.success.thankYou')} {' '}
-                                <span className="text-emerald-400 font-bold">
+                                <span className="text-success font-600">
                                     {subscription.expiry_date ? new Date(subscription.expiry_date).toLocaleDateString() : t('dashboard.success.forever')}
                                 </span>
                             </p>
@@ -514,22 +496,22 @@ function FeedCard({
         feed.requires_premium;
 
     return (
-        <div className="card group hover:border-indigo-500/30 transition-all duration-300">
-            <div className="flex flex-col md:flex-row md:items-start justify-between mb-6">
+        <div className="bg-surface-1 border border-surface-3 rounded-md p-5 group hover:border-accent/20 transition-colors">
+            <div className="flex flex-col md:flex-row md:items-start justify-between mb-4">
                 <div>
-                    <h3 className="text-xl font-bold mb-2 text-white flex items-center gap-3">
+                    <h3 className="font-[family-name:var(--font-display)] text-lg font-600 mb-2 text-text-primary flex items-center gap-3">
                         {feed.name}
                         {feed.error ? (
                             <div className="flex items-center gap-2">
                                 <span className="badge badge-error">{t('dashboard.feed.error')}</span>
-                                <span className="text-sm font-normal text-red-400">
+                                <span className="text-sm font-normal text-danger">
                                     {feed.error.startsWith('ERR_') ? t(`dashboard.errors.${feed.error}`) : feed.error}
                                 </span>
                             </div>
                         ) : isPremiumError ? (
                             <div className="flex items-center gap-2">
                                 <span className="badge badge-error">{t('dashboard.feed.inactive')}</span>
-                                <span className="text-sm font-normal text-amber-400 flex items-center gap-1">
+                                <span className="text-sm font-normal text-warning flex items-center gap-1">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                     </svg>
@@ -542,11 +524,11 @@ function FeedCard({
                             </span>
                         )}
                     </h3>
-                    <div className="text-sm text-gray-400 flex items-center gap-2">
+                    <div className="text-sm text-text-secondary flex items-center gap-2">
                         <span>{t('dashboard.feed.destination')}</span>
-                        <div className="flex items-center gap-2 px-2 py-1 bg-slate-800 rounded-lg">
+                        <div className="flex items-center gap-2 px-2 py-1 bg-surface-2 rounded-md">
                             {destChannel && <ChannelIcon channelId={destChannel.id} title={destChannel.title} hasPhoto={destChannel.has_photo} className="w-4 h-4" />}
-                            <span className="text-indigo-300 font-medium">
+                            <span className="text-accent font-500">
                                 {destChannel?.title || 'Unknown'}
                             </span>
                         </div>
@@ -566,16 +548,16 @@ function FeedCard({
             </div>
 
             <div>
-                <div className="text-sm text-gray-400 mb-3 font-medium">{t('dashboard.feed.sourceChannels')} ({sourceChannels.length})</div>
+                <div className="text-sm text-text-secondary mb-3 font-500">{t('dashboard.feed.sourceChannels')} ({sourceChannels.length})</div>
                 <div className="flex flex-wrap gap-2">
                     {sourceChannels.map(ch => (
-                        <div key={ch.id} className="flex items-center gap-2 px-3 py-1.5 bg-slate-800/50 border border-white/5 rounded-full text-sm hover:bg-slate-800 transition-colors">
+                        <div key={ch.id} className="flex items-center gap-2 px-3 py-1.5 bg-surface-2/50 border border-surface-3 rounded-md text-sm hover:bg-surface-2 transition-colors">
                             <ChannelIcon channelId={ch.id} title={ch.title} hasPhoto={ch.has_photo} className="w-5 h-5" />
-                            <span className="text-gray-300">{ch.title}</span>
+                            <span className="text-text-secondary">{ch.title}</span>
                         </div>
                     ))}
                     {sourceChannels.length === 0 && (
-                        <span className="text-gray-500 italic text-sm">{t('dashboard.feed.noSourceChannels')}</span>
+                        <span className="text-text-tertiary italic text-sm">{t('dashboard.feed.noSourceChannels')}</span>
                     )}
                 </div>
             </div>
@@ -589,7 +571,7 @@ function ChannelIcon({ channelId, title, hasPhoto, className = "w-10 h-10" }: { 
 
     if (error || !hasPhoto) {
         return (
-            <div className={`${className} rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-white font-bold text-xs`}>
+            <div className={`${className} rounded-full bg-surface-2 flex items-center justify-center text-text-secondary font-600 text-xs`}>
                 {title.substring(0, 2).toUpperCase()}
             </div>
         );
@@ -599,7 +581,7 @@ function ChannelIcon({ channelId, title, hasPhoto, className = "w-10 h-10" }: { 
         <img
             src={`/api/channels/${channelId}/photo`}
             alt={title}
-            className={`${className} rounded-full object-cover bg-gray-800`}
+            className={`${className} rounded-full object-cover bg-surface-2`}
             onError={() => setError(true)}
         />
     );
@@ -609,8 +591,6 @@ function ReferralCard({ referralInfo }: { referralInfo: ReferralInfo }) {
     const { t } = useLocale();
     const [copied, setCopied] = useState(false);
 
-    // Construct referral link
-    // Assuming the app is hosted at the current origin
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const referralLink = `${origin}/?ref=${referralInfo.referral_code}#login`;
 
@@ -621,39 +601,36 @@ function ReferralCard({ referralInfo }: { referralInfo: ReferralInfo }) {
     };
 
     return (
-        <div className="card p-6 mb-10 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-pink-500/10 to-purple-500/10 rounded-full blur-3xl -mr-20 -mt-20" />
-
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+        <div className="bg-surface-1 border border-surface-3 rounded-md p-5 mb-10">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex-1">
-                    <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-                        <span className="text-2xl">🎁</span>
+                    <h3 className="font-[family-name:var(--font-display)] text-lg font-600 text-text-primary mb-2">
                         {t('dashboard.referral.title')}
                     </h3>
-                    <p className="text-gray-400 mb-4">
+                    <p className="text-text-secondary text-sm mb-4">
                         {t('dashboard.referral.description')}
                     </p>
-                    <div className="flex items-center gap-4 text-sm">
-                        <div className="px-3 py-1 rounded-full bg-slate-800 border border-white/10 text-gray-300">
-                            {t('dashboard.referral.referrals')} <span className="text-white font-bold">{referralInfo.referral_count}</span>
+                    <div className="flex items-center gap-3 text-sm">
+                        <div className="px-3 py-1 rounded-md bg-surface-2 border border-surface-3 text-text-secondary">
+                            {t('dashboard.referral.referrals')} <span className="text-text-primary font-600">{referralInfo.referral_count}</span>
                         </div>
                         {referralInfo.referred_by && (
-                            <div className="px-3 py-1 rounded-full bg-slate-800 border border-white/10 text-gray-300">
-                                {t('dashboard.referral.referredBy')} <span className="text-indigo-400">{referralInfo.referred_by}</span>
+                            <div className="px-3 py-1 rounded-md bg-surface-2 border border-surface-3 text-text-secondary">
+                                {t('dashboard.referral.referredBy')} <span className="text-accent">{referralInfo.referred_by}</span>
                             </div>
                         )}
                     </div>
                 </div>
 
                 <div className="w-full md:w-auto flex flex-col gap-2">
-                    <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">{t('dashboard.referral.yourLink')}</div>
+                    <div className="text-xs text-text-tertiary uppercase font-600 tracking-wider mb-1">{t('dashboard.referral.yourLink')}</div>
                     <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
-                        <div className="bg-slate-950/50 border border-white/10 rounded-lg px-4 py-3 text-indigo-300 font-mono text-sm min-w-0 w-full md:min-w-[280px] truncate">
+                        <div className="bg-surface-0 border border-surface-3 rounded-md px-4 py-3 text-accent font-mono text-sm min-w-0 w-full md:min-w-[280px] truncate">
                             {referralLink}
                         </div>
                         <button
                             onClick={handleCopy}
-                            className={`btn ${copied ? 'btn-success' : 'btn-primary'} py-3 px-4 transition-all duration-200`}
+                            className={`btn ${copied ? 'btn-success' : 'btn-primary'} py-3 px-4 transition-colors`}
                         >
                             {copied ? (
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -740,11 +717,9 @@ function CreateFeedModal({
     const [searchSource, setSearchSource] = useState('');
     const [searchDest, setSearchDest] = useState('');
 
-    // Refs to preserve scroll position
     const sourceScrollRef = useRef<HTMLDivElement>(null);
     const destScrollRef = useRef<HTMLDivElement>(null);
 
-    // Filter channels based on search
     const filteredSourceChannels = channels.filter(ch =>
         ch.title.toLowerCase().includes(searchSource.toLowerCase()) ||
         ch.username?.toLowerCase().includes(searchSource.toLowerCase())
@@ -757,7 +732,6 @@ function CreateFeedModal({
     });
 
     const allDestChannels = [...channels, ...createdChannels];
-    // Deduplicate by ID just in case
     const uniqueDestChannels = Array.from(new Map(allDestChannels.map(item => [item.id, item])).values());
 
     const filteredDestChannels = uniqueDestChannels.filter(ch =>
@@ -769,7 +743,6 @@ function CreateFeedModal({
         if (aSelected && !bSelected) return -1;
         if (!aSelected && bSelected) return 1;
 
-        // Also prioritize created channels
         const aCreated = createdChannels.some(c => c.id === a.id);
         const bCreated = createdChannels.some(c => c.id === b.id);
         if (aCreated && !bCreated) return -1;
@@ -779,14 +752,12 @@ function CreateFeedModal({
     });
 
     const toggleSource = (id: number) => {
-        // Save scroll position before state update
         const scrollTop = sourceScrollRef.current?.scrollTop || 0;
 
         setSelectedSources(prev =>
             prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
         );
 
-        // Restore scroll position after render
         requestAnimationFrame(() => {
             if (sourceScrollRef.current) {
                 sourceScrollRef.current.scrollTop = scrollTop;
@@ -795,7 +766,6 @@ function CreateFeedModal({
     };
 
     const handleTargetChange = (newTarget: 'global' | number) => {
-        // Save current
         const config: FilterConfig = {
             keywords_include: filterForm.keywordsInclude.split(',').map(k => k.trim()).filter(Boolean),
             keywords_exclude: filterForm.keywordsExclude.split(',').map(k => k.trim()).filter(Boolean),
@@ -826,7 +796,6 @@ function CreateFeedModal({
             });
         }
 
-        // Load new
         let nextConfig: FilterConfig | undefined;
         if (newTarget === 'global') {
             nextConfig = globalFilters;
@@ -871,13 +840,10 @@ function CreateFeedModal({
         setLoading(true);
         setError('');
         try {
-            // Build filters only if Premium/Trial
-            // Build filters only if Premium/Trial
             let finalGlobalFilters = globalFilters;
             let finalSourceFilters = { ...sourceFilters };
 
             if (isPremium) {
-                // Save current form state to the appropriate place before submitting
                 const currentConfig: FilterConfig = {
                     keywords_include: filterForm.keywordsInclude.split(',').map(k => k.trim()).filter(Boolean),
                     keywords_exclude: filterForm.keywordsExclude.split(',').map(k => k.trim()).filter(Boolean),
@@ -926,12 +892,12 @@ function CreateFeedModal({
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-            <div className="card max-w-6xl w-full max-h-[90vh] overflow-y-auto border-white/10 shadow-2xl bg-slate-900/90">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-fade-in">
+            <div className="bg-surface-1 border border-surface-3 rounded-md max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-white">{initialFeed ? t('modal.editFeed') : t('modal.createFeed')}</h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <h2 className="font-[family-name:var(--font-display)] text-xl font-700 text-text-primary">{initialFeed ? t('modal.editFeed') : t('modal.createFeed')}</h2>
+                    <button onClick={onClose} className="text-text-tertiary hover:text-text-primary transition-colors">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
@@ -939,31 +905,28 @@ function CreateFeedModal({
 
                 {/* Step Indicators */}
                 <div className="flex items-center gap-2 mb-8">
-                    <div className={`flex-1 h-1.5 rounded-full transition-colors ${['sources', 'destination', 'filters', 'name'].includes(step) ? 'bg-indigo-500' : 'bg-slate-700'}`} />
-                    <div className={`flex-1 h-1.5 rounded-full transition-colors ${['destination', 'filters', 'name'].includes(step) ? 'bg-indigo-500' : 'bg-slate-700'}`} />
-                    <div className={`flex-1 h-1.5 rounded-full transition-colors ${['filters', 'name'].includes(step) ? 'bg-indigo-500' : 'bg-slate-700'}`} />
-                    <div className={`flex-1 h-1.5 rounded-full transition-colors ${step === 'name' ? 'bg-indigo-500' : 'bg-slate-700'}`} />
+                    <div className={`flex-1 h-1 rounded-sm transition-colors ${['sources', 'destination', 'filters', 'name'].includes(step) ? 'bg-accent' : 'bg-surface-3'}`} />
+                    <div className={`flex-1 h-1 rounded-sm transition-colors ${['destination', 'filters', 'name'].includes(step) ? 'bg-accent' : 'bg-surface-3'}`} />
+                    <div className={`flex-1 h-1 rounded-sm transition-colors ${['filters', 'name'].includes(step) ? 'bg-accent' : 'bg-surface-3'}`} />
+                    <div className={`flex-1 h-1 rounded-sm transition-colors ${step === 'name' ? 'bg-accent' : 'bg-surface-3'}`} />
                 </div>
 
                 {error && (
-                    <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm flex items-center gap-2">
-                        <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                    <div className="mb-6 p-4 bg-danger/10 border border-danger/20 rounded-md text-danger text-sm flex items-center gap-2">
+                        <span className="font-600 text-xs">ERR</span>
                         {error}
                     </div>
                 )}
 
                 {step === 'sources' && (
                     <div className="animate-fade-in flex flex-col" style={{ maxHeight: 'calc(90vh - 200px)' }}>
-                        <h3 className="text-lg font-medium mb-4 text-gray-200">{t('modal.steps.selectSources')}</h3>
+                        <h3 className="text-base font-500 mb-4 text-text-secondary">{t('modal.steps.selectSources')}</h3>
 
-                        {/* Search Input */}
                         <div className="mb-4 flex gap-2">
                             <input
                                 type="text"
                                 className="input flex-1"
-                                placeholder={`🔍 ${t('modal.search')}`}
+                                placeholder={t('modal.search')}
                                 value={searchSource}
                                 onChange={(e) => setSearchSource(e.target.value)}
                             />
@@ -978,42 +941,40 @@ function CreateFeedModal({
                             </button>
                         </div>
 
-                        {/* Scrollable Channel List */}
-                        <div ref={sourceScrollRef} className="flex-1 overflow-y-auto pr-2 custom-scrollbar mb-6" style={{ maxHeight: 'calc(90vh - 350px)' }}>
-                            <div className="space-y-2">
+                        <div ref={sourceScrollRef} className="flex-1 overflow-y-auto pe-2 custom-scrollbar mb-6" style={{ maxHeight: 'calc(90vh - 350px)' }}>
+                            <div className="space-y-1">
                                 {filteredSourceChannels
                                     .map(ch => (
                                         <div
                                             key={ch.id}
                                             onClick={() => toggleSource(ch.id)}
-                                            className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all border ${selectedSources.includes(ch.id)
-                                                ? 'bg-indigo-500/20 border-indigo-500/50'
-                                                : 'bg-slate-800/50 border-transparent hover:bg-slate-800'
+                                            className={`flex items-center gap-4 p-3 rounded-md cursor-pointer transition-colors border ${selectedSources.includes(ch.id)
+                                                ? 'bg-accent/10 border-accent/30'
+                                                : 'bg-surface-2/50 border-transparent hover:bg-surface-2'
                                                 }`}
                                         >
                                             <input
                                                 type="checkbox"
                                                 checked={selectedSources.includes(ch.id)}
-                                                onChange={() => { }} // Controlled by parent div onClick
-                                                onClick={(e) => e.stopPropagation()} // Prevent double-toggle
-                                                className="w-5 h-5 rounded border-gray-600 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-slate-900 bg-slate-700 pointer-events-none"
+                                                onChange={() => { }}
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="w-4 h-4 rounded-sm border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2 pointer-events-none"
                                             />
                                             <ChannelIcon channelId={ch.id} title={ch.title} hasPhoto={ch.has_photo} />
                                             <div className="flex-1 min-w-0">
-                                                <div className="font-medium text-white truncate">{ch.title}</div>
-                                                <div className="text-sm text-gray-400">{ch.type}</div>
+                                                <div className="font-500 text-text-primary truncate">{ch.title}</div>
+                                                <div className="text-sm text-text-tertiary">{ch.type}</div>
                                             </div>
                                         </div>
                                     ))}
                                 {filteredSourceChannels.length === 0 && (
-                                    <div className="text-center py-8 text-gray-500">
+                                    <div className="text-center py-8 text-text-tertiary">
                                         {t('modal.noChannelsFound')}
                                     </div>
                                 )}
                             </div>
                         </div>
 
-                        {/* Fixed Button */}
                         <button
                             onClick={() => setStep('destination')}
                             className="btn btn-primary w-full py-3"
@@ -1026,10 +987,10 @@ function CreateFeedModal({
 
                 {step === 'destination' && (
                     <div className="animate-fade-in flex flex-col" style={{ maxHeight: 'calc(90vh - 200px)' }}>
-                        <h3 className="text-lg font-medium mb-4 text-gray-200">{t('modal.steps.selectDestination')}</h3>
+                        <h3 className="text-base font-500 mb-4 text-text-secondary">{t('modal.steps.selectDestination')}</h3>
 
-                        <div className="mb-6 p-5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
-                            <h4 className="font-medium mb-3 text-indigo-300">{t('modal.createNewChannel')}</h4>
+                        <div className="mb-6 p-4 bg-accent/10 border border-accent/20 rounded-md">
+                            <h4 className="font-500 mb-3 text-accent text-sm">{t('modal.createNewChannel')}</h4>
                             <div className="flex gap-3">
                                 <input
                                     type="text"
@@ -1048,22 +1009,20 @@ function CreateFeedModal({
                             </div>
                         </div>
 
-                        <div className="text-sm text-gray-400 mb-3 font-medium">{t('modal.filters.orSelectExisting')}</div>
+                        <div className="text-sm text-text-secondary mb-3 font-500">{t('modal.filters.orSelectExisting')}</div>
 
-                        {/* Search Input */}
                         <div className="mb-4">
                             <input
                                 type="text"
                                 className="input"
-                                placeholder={`🔍 ${t('modal.search')}`}
+                                placeholder={t('modal.search')}
                                 value={searchDest}
                                 onChange={(e) => setSearchDest(e.target.value)}
                             />
                         </div>
 
-                        {/* Scrollable Channel List */}
-                        <div ref={destScrollRef} className="flex-1 overflow-y-auto pr-2 custom-scrollbar mb-6" style={{ maxHeight: 'calc(90vh - 480px)' }}>
-                            <div className="space-y-2">
+                        <div ref={destScrollRef} className="flex-1 overflow-y-auto pe-2 custom-scrollbar mb-6" style={{ maxHeight: 'calc(90vh - 480px)' }}>
+                            <div className="space-y-1">
                                 {filteredDestChannels
                                     .map(ch => (
                                         <div
@@ -1077,35 +1036,34 @@ function CreateFeedModal({
                                                     }
                                                 });
                                             }}
-                                            className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all border ${selectedDest === ch.id
-                                                ? 'bg-indigo-500/20 border-indigo-500/50'
-                                                : 'bg-slate-800/50 border-transparent hover:bg-slate-800'
+                                            className={`flex items-center gap-4 p-3 rounded-md cursor-pointer transition-colors border ${selectedDest === ch.id
+                                                ? 'bg-accent/10 border-accent/30'
+                                                : 'bg-surface-2/50 border-transparent hover:bg-surface-2'
                                                 }`}
                                         >
                                             <input
                                                 type="radio"
                                                 name="destination"
                                                 checked={selectedDest === ch.id}
-                                                onChange={() => { }} // Controlled by parent div onClick
-                                                onClick={(e) => e.stopPropagation()} // Prevent double-toggle
-                                                className="w-5 h-5 border-gray-600 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-slate-900 bg-slate-700 pointer-events-none"
+                                                onChange={() => { }}
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="w-4 h-4 border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2 pointer-events-none"
                                             />
                                             <ChannelIcon channelId={ch.id} title={ch.title} hasPhoto={ch.has_photo} />
                                             <div className="flex-1 min-w-0">
-                                                <div className="font-medium text-white truncate">{ch.title}</div>
-                                                <div className="text-sm text-gray-400">{ch.type}</div>
+                                                <div className="font-500 text-text-primary truncate">{ch.title}</div>
+                                                <div className="text-sm text-text-tertiary">{ch.type}</div>
                                             </div>
                                         </div>
                                     ))}
                                 {filteredDestChannels.length === 0 && (
-                                    <div className="text-center py-8 text-gray-500">
+                                    <div className="text-center py-8 text-text-tertiary">
                                         {t('modal.noChannelsFound')}
                                     </div>
                                 )}
                             </div>
                         </div>
 
-                        {/* Fixed Buttons */}
                         <div className="flex gap-3">
                             <button onClick={() => setStep('sources')} className="btn btn-secondary flex-1 py-3">
                                 {t('modal.buttons.back')}
@@ -1125,16 +1083,16 @@ function CreateFeedModal({
                     <div className="animate-fade-in flex flex-col h-full" style={{ maxHeight: 'calc(90vh - 200px)' }}>
                         <div className="flex flex-col md:flex-row gap-4 md:gap-6 flex-1 min-h-0">
                             {/* Sidebar */}
-                            <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-4 overflow-x-auto md:overflow-y-auto custom-scrollbar flex md:block gap-2 shrink-0">
+                            <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-e border-surface-3 pb-4 md:pb-0 md:pe-4 overflow-x-auto md:overflow-y-auto custom-scrollbar flex md:block gap-2 shrink-0">
                                 <div
-                                    className={`p-3 rounded-lg cursor-pointer transition-colors min-w-[160px] md:min-w-0 flex-shrink-0 ${activeTarget === 'global' ? 'bg-indigo-500/20 border border-indigo-500/50' : 'hover:bg-slate-800 border border-transparent'}`}
+                                    className={`p-3 rounded-md cursor-pointer transition-colors min-w-[160px] md:min-w-0 flex-shrink-0 ${activeTarget === 'global' ? 'bg-accent/10 border border-accent/30' : 'hover:bg-surface-2 border border-transparent'}`}
                                     onClick={() => handleTargetChange('global')}
                                 >
-                                    <div className="font-bold text-white">{t('modal.filters.globalSettings')}</div>
-                                    <div className="text-xs text-gray-400">{t('modal.filters.applyToAll')}</div>
+                                    <div className="font-600 text-text-primary">{t('modal.filters.globalSettings')}</div>
+                                    <div className="text-xs text-text-tertiary">{t('modal.filters.applyToAll')}</div>
                                 </div>
 
-                                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mt-0 md:mt-6 mb-0 md:mb-3 px-2 md:px-0 flex items-center md:block whitespace-nowrap hidden md:block">{t('dashboard.feed.sourceChannels')}</div>
+                                <div className="text-xs font-600 text-text-tertiary uppercase tracking-wider mt-0 md:mt-6 mb-0 md:mb-3 px-2 md:px-0 flex items-center md:block whitespace-nowrap hidden md:block">{t('dashboard.feed.sourceChannels')}</div>
 
                                 {selectedSources.map(id => {
                                     const ch = channels.find(c => c.id === id);
@@ -1142,13 +1100,13 @@ function CreateFeedModal({
                                     return (
                                         <div
                                             key={id}
-                                            className={`p-3 rounded-lg cursor-pointer flex items-center gap-3 transition-colors min-w-[200px] md:min-w-0 flex-shrink-0 ${activeTarget === id ? 'bg-indigo-500/20 border border-indigo-500/50' : 'hover:bg-slate-800 border border-transparent'}`}
+                                            className={`p-3 rounded-md cursor-pointer flex items-center gap-3 transition-colors min-w-[200px] md:min-w-0 flex-shrink-0 ${activeTarget === id ? 'bg-accent/10 border border-accent/30' : 'hover:bg-surface-2 border border-transparent'}`}
                                             onClick={() => handleTargetChange(id)}
                                         >
                                             <ChannelIcon channelId={id} title={ch.title} hasPhoto={ch.has_photo} className="w-8 h-8 shrink-0" />
                                             <div className="min-w-0 overflow-hidden">
-                                                <div className="font-medium text-sm text-white truncate">{ch.title}</div>
-                                                {sourceFilters[id] && <div className="text-xs text-indigo-400 truncate">{t('modal.filters.filterActive')}</div>}
+                                                <div className="font-500 text-sm text-text-primary truncate">{ch.title}</div>
+                                                {sourceFilters[id] && <div className="text-xs text-accent truncate">{t('modal.filters.filterActive')}</div>}
                                             </div>
                                         </div>
                                     );
@@ -1157,15 +1115,14 @@ function CreateFeedModal({
 
                             {/* Form */}
                             <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
-                                <h3 className="text-lg font-bold mb-4 text-white">
+                                <h3 className="text-base font-600 mb-4 text-text-primary">
                                     {activeTarget === 'global' ? t('modal.filters.globalSettings') : `${t('modal.filters.filtersFor')} ${channels.find(c => c.id === activeTarget)?.title}`}
                                 </h3>
 
                                 <div className="space-y-6">
-                                    {/* Keywords */}
                                     <div>
                                         <label className="label">{t('modal.filters.keywordsInclude')}</label>
-                                        <div className="text-xs text-gray-400 mb-2">{t('modal.filters.includeHint')}</div>
+                                        <div className="text-xs text-text-tertiary mb-2">{t('modal.filters.includeHint')}</div>
                                         <input
                                             type="text"
                                             className="input"
@@ -1177,7 +1134,7 @@ function CreateFeedModal({
 
                                     <div>
                                         <label className="label">{t('modal.filters.keywordsExclude')}</label>
-                                        <div className="text-xs text-gray-400 mb-2">{t('modal.filters.excludeHint')}</div>
+                                        <div className="text-xs text-text-tertiary mb-2">{t('modal.filters.excludeHint')}</div>
                                         <input
                                             type="text"
                                             className="input"
@@ -1191,46 +1148,46 @@ function CreateFeedModal({
                                     <div>
                                         <label className="label mb-2">{t('modal.filters.mediaRequirements')}</label>
                                         <div className="grid grid-cols-2 gap-4">
-                                            <div className="p-4 bg-slate-800/50 rounded-xl border border-white/5">
-                                                <div className="font-medium mb-2">{t('modal.filters.images')}</div>
+                                            <div className="p-4 bg-surface-2/50 rounded-md border border-surface-3">
+                                                <div className="font-500 text-sm mb-2">{t('modal.filters.images')}</div>
                                                 <div className="flex flex-col md:flex-row gap-2">
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasImage === null ? 'bg-slate-600 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasImage === null ? 'bg-surface-3 text-text-primary' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasImage: null })}
                                                     >
                                                         {t('modal.filters.any')}
                                                     </button>
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasImage === true ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasImage === true ? 'bg-accent text-surface-0' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasImage: true })}
                                                     >
                                                         {t('modal.filters.mustHave')}
                                                     </button>
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasImage === false ? 'bg-red-500 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasImage === false ? 'bg-danger text-text-primary' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasImage: false })}
                                                     >
                                                         {t('modal.filters.noImages')}
                                                     </button>
                                                 </div>
                                             </div>
-                                            <div className="p-4 bg-slate-800/50 rounded-xl border border-white/5">
-                                                <div className="font-medium mb-2">{t('modal.filters.videos')}</div>
+                                            <div className="p-4 bg-surface-2/50 rounded-md border border-surface-3">
+                                                <div className="font-500 text-sm mb-2">{t('modal.filters.videos')}</div>
                                                 <div className="flex flex-col md:flex-row gap-2">
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasVideo === null ? 'bg-slate-600 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasVideo === null ? 'bg-surface-3 text-text-primary' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasVideo: null })}
                                                     >
                                                         {t('modal.filters.any')}
                                                     </button>
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasVideo === true ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasVideo === true ? 'bg-accent text-surface-0' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasVideo: true })}
                                                     >
                                                         {t('modal.filters.mustHave')}
                                                     </button>
                                                     <button
-                                                        className={`flex-1 py-1.5 rounded-lg text-sm transition-colors ${filterForm.hasVideo === false ? 'bg-red-500 text-white' : 'bg-slate-700 text-gray-400 hover:bg-slate-600'}`}
+                                                        className={`flex-1 py-1.5 rounded-md text-sm transition-colors ${filterForm.hasVideo === false ? 'bg-danger text-text-primary' : 'bg-surface-2 text-text-tertiary hover:bg-surface-3'}`}
                                                         onClick={() => setFilterForm({ ...filterForm, hasVideo: false })}
                                                     >
                                                         {t('modal.filters.noVideos')}
@@ -1245,7 +1202,7 @@ function CreateFeedModal({
                                         <label className="label mb-2">{t('modal.filters.rateLimits')}</label>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="flex flex-col h-full">
-                                                <div className="text-xs text-gray-400 mb-1">{t('modal.filters.maxPerHour')}</div>
+                                                <div className="text-xs text-text-tertiary mb-1">{t('modal.filters.maxPerHour')}</div>
                                                 <input
                                                     type="number"
                                                     className="input mt-auto"
@@ -1255,7 +1212,7 @@ function CreateFeedModal({
                                                 />
                                             </div>
                                             <div className="flex flex-col h-full">
-                                                <div className="text-xs text-gray-400 mb-1">{t('modal.filters.maxPerDay')}</div>
+                                                <div className="text-xs text-text-tertiary mb-1">{t('modal.filters.maxPerDay')}</div>
                                                 <input
                                                     type="number"
                                                     className="input mt-auto"
@@ -1270,8 +1227,7 @@ function CreateFeedModal({
                             </div>
                         </div>
 
-                        {/* Fixed Buttons */}
-                        <div className="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                        <div className="flex gap-3 mt-6 pt-4 border-t border-surface-3">
                             <button onClick={() => setStep('destination')} className="btn btn-secondary flex-1 py-3">
                                 {t('modal.buttons.back')}
                             </button>
@@ -1289,7 +1245,7 @@ function CreateFeedModal({
                 {
                     step === 'name' && (
                         <div className="animate-fade-in">
-                            <h3 className="text-lg font-medium mb-4 text-gray-200">{t('modal.steps.nameFeed')}</h3>
+                            <h3 className="text-base font-500 mb-4 text-text-secondary">{t('modal.steps.nameFeed')}</h3>
                             <input
                                 type="text"
                                 className="input mb-8 text-lg py-3"
@@ -1299,17 +1255,17 @@ function CreateFeedModal({
                                 autoFocus
                             />
 
-                            <div className="mb-8 p-4 bg-slate-800/50 rounded-xl border border-white/5">
+                            <div className="mb-8 p-4 bg-surface-2/50 rounded-md border border-surface-3">
                                 <label className="flex items-start gap-3 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={delayEnabled}
                                         onChange={(e) => setDelayEnabled(e.target.checked)}
-                                        className="mt-1 w-5 h-5 rounded border-gray-600 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-slate-900 bg-slate-700"
+                                        className="mt-1 w-4 h-4 rounded-sm border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2"
                                     />
                                     <div>
-                                        <div className="font-medium text-white">{t('modal.smartDelay.title')}</div>
-                                        <div className="text-sm text-gray-400 mt-1">
+                                        <div className="font-500 text-text-primary">{t('modal.smartDelay.title')}</div>
+                                        <div className="text-sm text-text-secondary mt-1">
                                             {t('modal.smartDelay.description')}
                                         </div>
                                     </div>
@@ -1331,44 +1287,44 @@ function CreateFeedModal({
                         </div>
                     )
                 }
-            </div >
+            </div>
 
 
             {
                 showFolderModal && (
-                    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[60] animate-fade-in">
-                        <div className="card max-w-md w-full bg-slate-900 border-white/10 shadow-2xl">
+                    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[60] animate-fade-in">
+                        <div className="bg-surface-1 border border-surface-3 rounded-md p-6 max-w-md w-full">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-bold text-white">{t('modal.folderImport.title')}</h3>
-                                <button onClick={() => setShowFolderModal(false)} className="text-gray-400 hover:text-white">
-                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <h3 className="font-[family-name:var(--font-display)] text-lg font-600 text-text-primary">{t('modal.folderImport.title')}</h3>
+                                <button onClick={() => setShowFolderModal(false)} className="text-text-tertiary hover:text-text-primary transition-colors">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
                             </div>
 
-                            <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar mb-4">
+                            <div className="space-y-1 max-h-[60vh] overflow-y-auto custom-scrollbar mb-4">
                                 {folders.map(folder => (
                                     <div
                                         key={folder.id}
                                         onClick={() => handleFolderSelect(folder)}
-                                        className="p-4 bg-slate-800/50 hover:bg-slate-800 rounded-xl cursor-pointer transition-colors border border-white/5 hover:border-indigo-500/50 group"
+                                        className="p-4 bg-surface-2/50 hover:bg-surface-2 rounded-md cursor-pointer transition-colors border border-surface-3 hover:border-accent/20 group"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:text-white group-hover:bg-indigo-500 transition-colors">
-                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <div className="w-8 h-8 rounded-md bg-accent/15 flex items-center justify-center text-accent">
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                                                 </svg>
                                             </div>
                                             <div>
-                                                <div className="font-bold text-white">{folder.title}</div>
-                                                <div className="text-sm text-gray-400">{t('modal.folderImport.channelsCount').replace('{{count}}', folder.included_peers.length.toString())}</div>
+                                                <div className="font-600 text-text-primary">{folder.title}</div>
+                                                <div className="text-sm text-text-secondary">{t('modal.folderImport.channelsCount').replace('{{count}}', folder.included_peers.length.toString())}</div>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
                                 {folders.length === 0 && (
-                                    <div className="text-center py-8 text-gray-500">
+                                    <div className="text-center py-8 text-text-tertiary">
                                         {t('modal.folderImport.noFolders')}
                                     </div>
                                 )}
@@ -1377,6 +1333,6 @@ function CreateFeedModal({
                     </div>
                 )
             }
-        </div >
+        </div>
     );
 }

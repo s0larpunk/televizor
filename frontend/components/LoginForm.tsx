@@ -60,19 +60,11 @@ export default function LoginForm() {
                     if (result.referral_applied) {
                         toast.success(t('referral.successMessage'), {
                             duration: 5000,
-                            style: {
-                                background: '#10B981',
-                                color: '#fff',
-                            },
                         });
                     } else if (result.is_new_user === false) {
                         toast(t('referral.existingUserNotice'), {
                             duration: 6000,
-                            icon: 'ℹ️',
-                            style: {
-                                background: '#3B82F6',
-                                color: '#fff',
-                            },
+                            icon: 'i',
                         });
                     }
                 }
@@ -101,48 +93,59 @@ export default function LoginForm() {
         }
     };
 
+    const stepLabel = step === 'phone' ? '01' : step === 'code' ? '02' : '03';
+    const stepCount = step === '2fa' ? '/ 03' : '/ 02';
+
     return (
         <div className="w-full max-w-md mx-auto">
-            <div className="card animate-fade-in backdrop-blur-xl border-white/10 bg-slate-900/50 shadow-2xl">
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-white mb-2">{t('auth.welcomeBack')}</h2>
-                    <p className="text-gray-400">{t('auth.signInToManage')}</p>
+            <div className="bg-surface-1 border border-surface-3 rounded-lg p-8 animate-fade-in">
+                <div className="flex items-baseline justify-between mb-8">
+                    <h2 className="font-[family-name:var(--font-display)] text-xl font-700 text-text-primary">{t('auth.getStarted')}</h2>
+                    <span className="text-xs text-text-tertiary font-500 tracking-wider">{stepLabel} {stepCount}</span>
                 </div>
 
                 {referralCode && (
-                    <div className="mb-6 p-4 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 rounded-xl flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
-                            <span className="text-xl">🎁</span>
-                        </div>
+                    <div className="mb-6 p-4 bg-accent/10 border border-accent/20 rounded-md flex items-start gap-3">
+                        <span className="text-accent text-sm font-700 mt-0.5">REF</span>
                         <div>
-                            <p className="text-indigo-300 font-medium text-sm">{t('auth.referralApplied') || 'Referral code applied!'}</p>
-                            <p className="text-gray-400 text-xs">{t('auth.referralBonus') || 'You will get 7 days of Premium Advanced.'}</p>
+                            <p className="text-accent font-500 text-sm">{t('auth.referralApplied') || 'Referral code applied!'}</p>
+                            <p className="text-text-secondary text-xs mt-0.5">{t('auth.referralBonus') || 'You will get 7 days of Premium Advanced.'}</p>
                         </div>
                     </div>
                 )}
 
                 {step === 'phone' && (
-                    <form onSubmit={handleSendCode} className="space-y-6">
+                    <form onSubmit={handleSendCode} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-gray-300">{t('auth.phoneNumber')}</label>
+                            <label className="block text-sm font-500 mb-2 text-text-secondary">{t('auth.phoneNumber')}</label>
                             <input
                                 type="tel"
-                                className="input bg-slate-800/50 border-slate-700 focus:border-indigo-500"
+                                className="input"
                                 placeholder="+1234567890"
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
                                 required
                             />
-                            <p className="text-xs text-gray-500 mt-2 ml-1">
+                            <p className="text-xs text-text-tertiary mt-2">
                                 {t('auth.includeCountryCode')}
+                            </p>
+                            <p className="text-xs text-text-tertiary mt-1">
+                                The code will arrive in your <span className="text-text-secondary font-500">Telegram app</span>, not via SMS.
                             </p>
                         </div>
 
+                        <details className="mt-3 text-xs text-text-tertiary">
+                            <summary className="cursor-pointer hover:text-text-secondary transition-colors font-500">
+                                Why do we need your phone number?
+                            </summary>
+                            <p className="mt-2 leading-relaxed">
+                                Televizor authenticates directly with Telegram via their MTProto protocol. Your phone number is sent to Telegram — not to us. We receive a session token, never your password. You can revoke access anytime from Telegram Settings → Devices.
+                            </p>
+                        </details>
+
                         {error && (
-                            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm flex items-center gap-2">
-                                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                            <div className="p-3 bg-danger/10 border border-danger-muted rounded-md text-danger text-sm flex items-center gap-2">
+                                <span className="font-600 text-xs">ERR</span>
                                 {error}
                             </div>
                         )}
@@ -154,29 +157,27 @@ export default function LoginForm() {
                 )}
 
                 {step === 'code' && (
-                    <form onSubmit={handleVerifyCode} className="space-y-6">
+                    <form onSubmit={handleVerifyCode} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-gray-300">{t('auth.verificationCode')}</label>
+                            <label className="block text-sm font-500 mb-2 text-text-secondary">{t('auth.verificationCode')}</label>
                             <input
                                 type="text"
-                                className="input text-center text-2xl tracking-widest font-mono bg-slate-800/50 border-slate-700 focus:border-indigo-500"
-                                placeholder="•••••"
+                                className="input text-center text-2xl tracking-widest font-mono"
+                                placeholder="- - - - -"
                                 value={code}
                                 onChange={(e) => setCode(e.target.value)}
                                 required
                                 autoFocus
                                 maxLength={5}
                             />
-                            <p className="text-xs text-center text-gray-500 mt-2">
+                            <p className="text-xs text-text-tertiary mt-2">
                                 {t('auth.checkTelegram')}
                             </p>
                         </div>
 
                         {error && (
-                            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm flex items-center gap-2">
-                                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                            <div className="p-3 bg-danger/10 border border-danger-muted rounded-md text-danger text-sm flex items-center gap-2">
+                                <span className="font-600 text-xs">ERR</span>
                                 {error}
                             </div>
                         )}
@@ -198,12 +199,12 @@ export default function LoginForm() {
                 )}
 
                 {step === '2fa' && (
-                    <form onSubmit={handleVerifyPassword} className="space-y-6">
+                    <form onSubmit={handleVerifyPassword} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-gray-300">{t('auth.twoStepVerification')}</label>
+                            <label className="block text-sm font-500 mb-2 text-text-secondary">{t('auth.twoStepVerification')}</label>
                             <input
                                 type="password"
-                                className="input bg-slate-800/50 border-slate-700 focus:border-indigo-500"
+                                className="input"
                                 placeholder={t('auth.enterCloudPassword')}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -213,10 +214,8 @@ export default function LoginForm() {
                         </div>
 
                         {error && (
-                            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm flex items-center gap-2">
-                                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                            <div className="p-3 bg-danger/10 border border-danger-muted rounded-md text-danger text-sm flex items-center gap-2">
+                                <span className="font-600 text-xs">ERR</span>
                                 {error}
                             </div>
                         )}
@@ -227,7 +226,7 @@ export default function LoginForm() {
                     </form>
                 )}
             </div>
-            <p className="text-center text-sm text-gray-500 mt-6">
+            <p className="text-sm text-text-tertiary mt-4">
                 {t('auth.secureConnection')}
             </p>
         </div>

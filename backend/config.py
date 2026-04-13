@@ -12,15 +12,8 @@ TELEGRAM_API_HASH = os.getenv("TELEGRAM_API_HASH", "")
 SESSION_DIR = Path(os.getenv("SESSION_DIR", "./sessions"))
 SESSION_DIR.mkdir(exist_ok=True)
 
-# Database Configuration
-# Check if /app/data exists (Railway Volume)
-if os.path.exists("/app/data"):
-    DB_PATH = "/app/data/telegram_feed.db"
-# Check if local data directory exists
-elif os.path.exists("data"):
-    DB_PATH = "data/telegram_feed.db"
-else:
-    DB_PATH = "telegram_feed.db"
+# Database Configuration (SQLite fallback path, not used when DATABASE_URL is set)
+DB_PATH = os.getenv("DB_PATH", "data/telegram_feed.db")
 
 # Server Configuration
 HOST = os.getenv("HOST", "127.0.0.1")
@@ -59,7 +52,15 @@ COINBASE_API_KEY = os.getenv("COINBASE_API_KEY", "")
 COINBASE_WEBHOOK_SECRET = os.getenv("COINBASE_WEBHOOK_SECRET", "")
 
 # Admin Notification
+# Legacy: raw admin phone (deprecated, use ADMIN_PHONE_HASH instead)
 ADMIN_PHONE = os.getenv("ADMIN_PHONE")
-if not ADMIN_PHONE:
-    # Warning instead of error for admin phone as it might be optional for some setups
-    print("WARNING: ADMIN_PHONE not set in environment. Admin notifications will fail.")
+if not ADMIN_PHONE and not os.getenv("ADMIN_PHONE_HASH"):
+    print("WARNING: Neither ADMIN_PHONE nor ADMIN_PHONE_HASH set. Admin notifications will fail.")
+
+# Session encryption key for encrypting Telegram session strings at rest
+# Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+SESSION_ENCRYPTION_KEY = os.getenv("SESSION_ENCRYPTION_KEY")
+
+# Admin phone hash (SHA-256) — store hash in env instead of raw phone for privacy
+# Generate with: python -c "from utils import hash_phone; print(hash_phone('+1234567890'))"
+ADMIN_PHONE_HASH = os.getenv("ADMIN_PHONE_HASH")

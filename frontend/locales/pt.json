@@ -14,11 +14,15 @@
   "auth": {
     "signIn": "Entrar",
     "getStarted": "Começar",
+    "goToDashboard": "Ir para o Painel",
     "welcomeBack": "Bem-vindo de volta",
     "signInToManage": "Entre para gerenciar seus feeds",
     "phoneNumber": "Número de Telefone",
     "verificationCode": "Código de Verificação",
     "checkTelegram": "Verifique seu aplicativo Telegram para o código",
+    "checkSms": "Verifique suas mensagens SMS para o código",
+    "checkCall": "Você receberá uma ligação com o código",
+    "checkMissedCall": "Aguarde uma chamada perdida — os últimos dígitos são seu código",
     "changePhoneNumber": "Alterar Número de Telefone",
     "twoStepVerification": "Verificação em Duas Etapas",
     "enterCloudPassword": "Digite sua senha da nuvem",
@@ -488,6 +492,7 @@
       "title": "Corte o Ruído",
       "subtitle": "Centenas de canais do Telegram. Um feed. Sem algoritmo. Código aberto e privacidade em primeiro lugar.",
       "getStarted": "Entrar — É Grátis",
+      "goToDashboard": "Ir para o Painel",
       "learnMore": "Saiba Mais",
       "screenshot": "Captura de Tela do App",
       "openSource": "Open Source"

@@ -15,6 +15,7 @@ export default function LoginForm() {
     const [code, setCode] = useState('');
     const [password, setPassword] = useState('');
     const [sessionData, setSessionData] = useState<any>(null);
+    const [codeType, setCodeType] = useState<'app' | 'sms' | 'call' | 'missed_call'>('app');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -30,6 +31,7 @@ export default function LoginForm() {
             const cleanPhone = phone.replace(/\s+/g, '');
             const result = await api.sendCode(cleanPhone);
             setSessionData(result);
+            setCodeType(result.code_type || 'app');
 
             if (result.is_authenticated) {
                 router.push('/dashboard');
@@ -171,7 +173,10 @@ export default function LoginForm() {
                                 maxLength={5}
                             />
                             <p className="text-xs text-text-tertiary mt-2">
-                                {t('auth.checkTelegram')}
+                                {codeType === 'sms' && t('auth.checkSms')}
+                                {codeType === 'call' && t('auth.checkCall')}
+                                {codeType === 'missed_call' && t('auth.checkMissedCall')}
+                                {(codeType === 'app' || !codeType) && t('auth.checkTelegram')}
                             </p>
                         </div>
 

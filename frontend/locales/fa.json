@@ -14,11 +14,15 @@
     "auth": {
         "signIn": "ورود",
         "getStarted": "شروع",
+        "goToDashboard": "رفتن به داشبورد",
         "welcomeBack": "خوش آمدید",
         "signInToManage": "برای مدیریت فیدهای خود وارد شوید",
         "phoneNumber": "شماره تلفن",
         "verificationCode": "کد تایید",
         "checkTelegram": "برنامه تلگرام خود را برای کد بررسی کنید",
+        "checkSms": "پیام‌های SMS خود را برای کد بررسی کنید",
+        "checkCall": "منتظر تماس تلفنی با کد باشید",
+        "checkMissedCall": "منتظر یک تماس از دست رفته باشید — آخرین ارقام شماره، کد شما هستند",
         "changePhoneNumber": "تغییر شماره تلفن",
         "twoStepVerification": "تایید دو مرحله‌ای",
         "enterCloudPassword": "رمز عبور ابری خود را وارد کنید",
@@ -488,6 +492,7 @@
             "title": "از شلوغی عبور کن",
             "subtitle": "صدها کانال تلگرام. یک فید. بدون الگوریتم. متن‌باز و حریم خصوصی محور.",
             "getStarted": "شروع کنید — رایگان",
+            "goToDashboard": "رفتن به داشبورد",
             "learnMore": "بیشتر بدانید",
             "openSource": "متن باز",
             "screenshot": "تصویر برنامه"

@@ -14,11 +14,15 @@
     "auth": {
         "signIn": "Войти",
         "getStarted": "Начать",
+        "goToDashboard": "Перейти в панель",
         "welcomeBack": "С возвращением",
         "signInToManage": "Войдите, чтобы управлять лентами",
         "phoneNumber": "Номер телефона",
         "verificationCode": "Код подтверждения",
         "checkTelegram": "Проверьте приложение Telegram на наличие кода",
+        "checkSms": "Проверьте SMS-сообщения — там должен быть код",
+        "checkCall": "Ожидайте входящего звонка с кодом",
+        "checkMissedCall": "Ожидайте пропущенного звонка — последние цифры номера и есть ваш код",
         "changePhoneNumber": "Изменить номер телефона",
         "twoStepVerification": "Двухэтапная аутентификация",
         "enterCloudPassword": "Введите облачный пароль",
@@ -488,6 +492,7 @@
             "title": "Прорвись сквозь шум",
             "subtitle": "Сотни каналов Telegram. Одна лента. Никаких алгоритмов. Открытый код и приватность прежде всего.",
             "getStarted": "Начать — Бесплатно",
+            "goToDashboard": "Перейти в панель",
             "learnMore": "Узнать больше",
             "openSource": "Open Source",
             "screenshot": "Скриншот приложения"

@@ -14,11 +14,15 @@
     "auth": {
         "signIn": "Sign In",
         "getStarted": "Get Started",
+        "goToDashboard": "Go to Dashboard",
         "welcomeBack": "Welcome Back",
         "signInToManage": "Sign in to manage your feeds",
         "phoneNumber": "Phone Number",
         "verificationCode": "Verification Code",
         "checkTelegram": "Check your Telegram app for the code",
+        "checkSms": "Check your SMS messages for the code",
+        "checkCall": "You will receive a phone call with the code",
+        "checkMissedCall": "Watch for a missed call — the last digits are your code",
         "changePhoneNumber": "Change Phone Number",
         "twoStepVerification": "Two-Step Verification",
         "enterCloudPassword": "Enter your cloud password",
@@ -488,6 +492,7 @@
             "title": "Cut Through the Noise",
             "subtitle": "Hundreds of Telegram channels. One feed. No algorithm. Open source and privacy-first.",
             "getStarted": "Jump In — It's Free",
+            "goToDashboard": "Go to Dashboard",
             "learnMore": "Learn More",
             "openSource": "Open Source",
             "screenshot": "App Screenshot Placeholder"

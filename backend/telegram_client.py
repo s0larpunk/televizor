@@ -10,6 +10,23 @@ import config
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _classify_code_type(sent_type) -> str:
+    """Map Telethon SentCodeType to a simple string for the frontend.
+    Uses class name matching to avoid import issues across Telethon versions.
+    """
+    name = type(sent_type).__name__.lower()
+    if "sms" in name:
+        return "sms"
+    if "flashcall" in name or "missedcall" in name:
+        return "missed_call"
+    if "call" in name:
+        return "call"
+    # SentCodeTypeApp or unknown → default
+    return "app"
+
+
 class TelegramManager:
     """Manages Telegram client sessions and operations."""
     
@@ -59,16 +76,24 @@ class TelegramManager:
             logger.info(f"Code sent successfully. Hash: {result.phone_code_hash}")
         except ConnectionError:
             logger.warning("Connection error, retrying...")
-            # Retry once if connection failed
             await self.client.disconnect()
             await self.client.connect()
             result = await self.client.send_code_request(phone)
             logger.info(f"Code sent successfully after retry. Hash: {result.phone_code_hash}")
-            
+
+        code_type = _classify_code_type(result.type)
+        logger.info(
+            f"Code delivery: type={result.type.__class__.__name__}, "
+            f"classified={code_type}, "
+            f"next_type={getattr(result, 'next_type', None)}, "
+            f"timeout={getattr(result, 'timeout', None)}"
+        )
+
         return {
             "phone_code_hash": result.phone_code_hash,
             "phone": phone,
-            "is_authenticated": False
+            "is_authenticated": False,
+            "code_type": code_type,
         }
     
     async def verify_code(self, phone: str, code: str, phone_code_hash: str) -> bool:

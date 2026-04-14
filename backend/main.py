@@ -291,9 +291,8 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
     normalized_phone = body.phone.replace(" ", "")
     
     try:
-        # Create a temporary session ID
-        temp_session_id = str(uuid.uuid4())
-        
+        hashed_phone = hash_phone(normalized_phone)
+
         # Check if we have a known Telegram ID for this phone
         try:
             status = user_manager.get_subscription_status(normalized_phone)
@@ -301,45 +300,54 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
         except Exception:
             user_identifier = normalized_phone
 
-            user_identifier = normalized_phone
-        
-        hashed_phone = hash_phone(normalized_phone)
-        
-        # Try to load existing session string
+        # Clean up old pending (unauthenticated) sessions for this phone
+        db = SessionLocal()
+        try:
+            db.query(WebSession).filter(
+                WebSession.phone == hashed_phone,
+                WebSession.authenticated == False
+            ).delete()
+            db.commit()
+        except Exception:
+            db.rollback()
+        finally:
+            db.close()
+
+        # Always request a fresh code from Telegram
+        temp_session_id = str(uuid.uuid4())
+
         session_string = user_manager.get_session(hashed_phone, instance_id=config.INSTANCE_ID)
         manager = get_telegram_manager(user_identifier, session_string)
         result = await manager.send_code(normalized_phone)
-        
+
         is_authenticated = result.get("is_authenticated", False)
-        
+
         logger.info(f"Creating session for phone={redact_phone(normalized_phone)}, session_id={temp_session_id}, phone_code_hash={result['phone_code_hash']}")
-        
-        # Store temporary session data in DB
-        # Store hashed phone in session and user logic
+
         created_session = create_web_session(
             session_id=temp_session_id,
-            phone=hashed_phone,  # Storing hash
+            phone=hashed_phone,
             user_identifier=user_identifier,
             phone_code_hash=result["phone_code_hash"],
             authenticated=is_authenticated
         )
-        
+
         logger.info(f"✓ Session created successfully: {created_session.session_id}")
-        
-        # If already authenticated, set the cookie immediately
+
         if is_authenticated:
             response.set_cookie(
                 key="session_id",
                 value=temp_session_id,
                 **COOKIE_SETTINGS
             )
-        
+
         return {
             "success": True,
             "session_id": temp_session_id,
             "phone_code_hash": result["phone_code_hash"],
             "message": "Code sent to your Telegram app" if not is_authenticated else "Already authenticated",
-            "is_authenticated": is_authenticated
+            "is_authenticated": is_authenticated,
+            "code_type": result.get("code_type", "app"),
         }
     except Exception as e:
         logger.error(f"Error sending code: {e}")

@@ -4,7 +4,7 @@ import { useEffect, useRef, Suspense, useState, useCallback } from 'react';
 import LoginForm from '@/components/LoginForm';
 import Footer from '@/components/Footer';
 import { useLocale } from '@/contexts/LocaleContext';
-import { api, type SubscriptionStatus } from '@/lib/api';
+import { api } from '@/lib/api';
 
 import Navbar from '@/components/Navbar';
 import Navigation from '@/components/Navigation';
@@ -119,7 +119,6 @@ export default function LandingPage() {
   const { t, locale } = useLocale();
   const loginRef = useRef<HTMLDivElement>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [subscription, setSubscription] = useState<SubscriptionStatus | null>(null);
   const [loading, setLoading] = useState(true);
 
   useScrollReveal();
@@ -140,14 +139,6 @@ export default function LandingPage() {
     try {
       const { authenticated } = await api.checkAuthStatus();
       setIsAuthenticated(authenticated);
-      if (authenticated) {
-        try {
-          const sub = await api.getSubscription();
-          setSubscription(sub);
-        } catch (e) {
-          console.error("Failed to load subscription", e);
-        }
-      }
     } catch (e) {
       console.error("Auth check failed", e);
     } finally {
@@ -157,11 +148,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-0 text-text-primary overflow-x-hidden">
-      {isAuthenticated ? (
-        <Navigation subscription={subscription} />
-      ) : (
-        <Navbar />
-      )}
+      {isAuthenticated ? <Navigation subscription={null} /> : <Navbar />}
 
       <main className="flex-grow">
         {/* ===== 1. HERO ===== */}
@@ -176,12 +163,15 @@ export default function LandingPage() {
                   {t('landing.hero.subtitle')}
                 </p>
                 <div className="reveal flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <button
-                    onClick={scrollToLogin}
-                    className="btn btn-primary px-7 py-3 font-600 text-center"
-                  >
-                    {t('landing.hero.getStarted')}
-                  </button>
+                  {isAuthenticated ? (
+                    <a href={`/${locale}/dashboard`} className="btn btn-primary px-7 py-3 font-600 text-center">
+                      {t('landing.hero.goToDashboard')}
+                    </a>
+                  ) : (
+                    <button onClick={scrollToLogin} className="btn btn-primary px-7 py-3 font-600 text-center">
+                      {t('landing.hero.getStarted')}
+                    </button>
+                  )}
                   <a
                     href="https://github.com/s0larpunk/televizor"
                     target="_blank"
@@ -289,9 +279,15 @@ export default function LandingPage() {
                 ))}
               </ul>
 
-              <button onClick={scrollToLogin} className="reveal btn btn-primary px-7 py-3 font-600 mt-8">
-                {t('landing.hero.getStarted')}
-              </button>
+              {isAuthenticated ? (
+                <a href={`/${locale}/dashboard`} className="reveal btn btn-primary px-7 py-3 font-600 mt-8 inline-block">
+                  {t('landing.hero.goToDashboard')}
+                </a>
+              ) : (
+                <button onClick={scrollToLogin} className="reveal btn btn-primary px-7 py-3 font-600 mt-8">
+                  {t('landing.hero.getStarted')}
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -375,9 +371,15 @@ export default function LandingPage() {
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" /></svg>
                 {t('landing.openSource.button')}
               </a>
-              <button onClick={scrollToLogin} className="text-accent hover:text-accent-hover py-2.5 transition-colors font-500 text-sm">
-                {t('landing.hero.getStarted')} &rarr;
-              </button>
+              {isAuthenticated ? (
+                <a href={`/${locale}/dashboard`} className="text-accent hover:text-accent-hover py-2.5 transition-colors font-500 text-sm">
+                  {t('landing.hero.goToDashboard')} &rarr;
+                </a>
+              ) : (
+                <button onClick={scrollToLogin} className="text-accent hover:text-accent-hover py-2.5 transition-colors font-500 text-sm">
+                  {t('landing.hero.getStarted')} &rarr;
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -424,30 +426,38 @@ export default function LandingPage() {
               </div>
 
               <p className="text-xs text-text-tertiary mb-4">{t('landing.pricing.trial')}</p>
-              <button onClick={scrollToLogin} className="text-accent hover:text-accent-hover transition-colors font-500 text-sm">
-                {t('landing.pricing.cta') || 'Log in to explore plans'} &rarr;
-              </button>
+              {isAuthenticated ? (
+                <a href={`/${locale}/dashboard`} className="text-accent hover:text-accent-hover transition-colors font-500 text-sm">
+                  {t('landing.hero.goToDashboard')} &rarr;
+                </a>
+              ) : (
+                <button onClick={scrollToLogin} className="text-accent hover:text-accent-hover transition-colors font-500 text-sm">
+                  {t('landing.pricing.cta') || 'Log in to explore plans'} &rarr;
+                </button>
+              )}
             </div>
           </div>
         </section>
 
         {/* ===== 7. LOGIN ===== */}
-        <section id="login-section" ref={loginRef} className="py-24 border-t border-surface-3">
-          <div className="container mx-auto px-6">
-            <div className="reveal max-w-4xl mx-auto mb-12">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl lg:text-3xl font-700 mb-3 text-center">
-                {t('landing.login.title')}
-              </h2>
-              <p className="text-text-secondary text-center">
-                {t('landing.login.text')}
-              </p>
-            </div>
+        {!isAuthenticated && (
+          <section id="login-section" ref={loginRef} className="py-24 border-t border-surface-3">
+            <div className="container mx-auto px-6">
+              <div className="reveal max-w-4xl mx-auto mb-12">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl lg:text-3xl font-700 mb-3 text-center">
+                  {t('landing.login.title')}
+                </h2>
+                <p className="text-text-secondary text-center">
+                  {t('landing.login.text')}
+                </p>
+              </div>
 
-            <Suspense fallback={<div className="text-center text-text-tertiary">{t('landing.login.loading')}</div>}>
-              <LoginForm />
-            </Suspense>
-          </div>
-        </section>
+              <Suspense fallback={<div className="text-center text-text-tertiary">{t('landing.login.loading')}</div>}>
+                <LoginForm />
+              </Suspense>
+            </div>
+          </section>
+        )}
 
       </main>
 

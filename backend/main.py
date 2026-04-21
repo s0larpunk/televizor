@@ -33,6 +33,7 @@ from feed_worker import start_feed_worker, stop_feed_worker
 from telegram_payment import payment_service
 from stripe_payment import stripe_service
 from tbank_payment import tbank_service
+import admin_notifier
 
 from coinbase_payment import coinbase_service
 import json
@@ -1149,39 +1150,50 @@ async def get_tm(request: Request):
     return get_telegram_manager(phone, session_string)
 
 async def notify_admin_subscription(phone: str, tier: str, amount: Any, currency: str, provider: str):
-    """Notify admin about new subscription."""
+    """Notify admin about a payment/subscription event.
+
+    Now routed through admin_notifier (direct chat_id via ADMIN_CHAT_ID), which
+    is fire-and-forget and respects ADMIN_NOTIFICATIONS_ENABLED. The legacy
+    phone-lookup path is kept as a best-effort fallback below.
+    """
+    # New path: direct chat_id, no admin-user lookup required.
+    admin_notifier.notify_payment(
+        phone=phone,
+        amount=amount,
+        currency=currency,
+        provider=provider,
+    )
+
+    # Legacy path: kept for backwards-compat with existing ADMIN_PHONE setups.
     try:
-        # Support both legacy raw phone and new hashed phone
         admin_phone = config.ADMIN_PHONE
         if not admin_phone and config.ADMIN_PHONE_HASH:
             admin_phone = config.ADMIN_PHONE_HASH
-        # Look up admin's telegram ID
+        if not admin_phone:
+            return
+
+        admin = user_manager.get_user_by_phone(admin_phone)
+        if not admin or not admin.telegram_id:
+            return
+
         user = user_manager.get_user_by_phone(phone)
         if user and user.telegram_id:
             user_str = f"{phone} (ID: {user.telegram_id})"
         else:
             user_str = phone
-            
-        admin = user_manager.get_user_by_phone(admin_phone)
-        if admin and admin.telegram_id:
-            admin_id = admin.telegram_id
-            
-            message = (
-                f"🚀 <b>New Subscription!</b>\n\n"
-                f"👤 <b>User:</b> {user_str}\n"
-                f"💎 <b>Tier:</b> {tier}\n"
-                f"💰 <b>Amount:</b> {amount} {currency}\n"
-                f"💳 <b>Provider:</b> {provider}\n"
-                f"⏰ <b>Time:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}"
-            )
-            
-            await payment_service.send_message(admin_id, message, parse_mode="HTML")
-            logger.info(f"Admin notification sent to {admin_phone} (ID: {admin_id})")
-        else:
-            logger.warning(f"Admin {admin_phone} not found or has no Telegram ID linked. Notification skipped.")
-            
+
+        message = (
+            f"🚀 <b>New Subscription!</b>\n\n"
+            f"👤 <b>User:</b> {user_str}\n"
+            f"💎 <b>Tier:</b> {tier}\n"
+            f"💰 <b>Amount:</b> {amount} {currency}\n"
+            f"💳 <b>Provider:</b> {provider}\n"
+            f"⏰ <b>Time:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}"
+        )
+        await payment_service.send_message(admin.telegram_id, message, parse_mode="HTML")
+        logger.info(f"Legacy admin notification sent to {admin_phone} (ID: {admin.telegram_id})")
     except Exception as e:
-        logger.error(f"Error sending admin notification: {e}")
+        logger.error(f"Legacy admin notification error: {e}")
 
 @app.post("/api/admin/test-notify")
 async def test_admin_notify(request: Request, phone: str = Body(..., embed=True)):

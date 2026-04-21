@@ -10,6 +10,7 @@ import random
 import string
 from utils import encrypt_session, decrypt_session
 from sql_models import AuditLog
+import admin_notifier
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,7 @@ class UserManager:
                     db.commit()
                     db.refresh(user)
                     is_new_user = True
+                    admin_notifier.notify_signup(phone)
                 except IntegrityError:
                     db.rollback()
                     user = db.query(User).filter(User.phone == phone).first()
@@ -123,18 +125,20 @@ class UserManager:
 
             user.tier = SubscriptionTier.TRIAL
             user.trial_start_date = datetime.utcnow()
-            user.expiry_date = datetime.utcnow() + timedelta(days=3)
+            expiry = datetime.utcnow() + timedelta(days=3)
+            user.expiry_date = expiry
 
             db.commit()
             # Audit log
             audit = AuditLog(
                 user_phone=phone,
                 action="trial_start",
-                details={"expiry": (datetime.utcnow() + timedelta(days=3)).isoformat()}
+                details={"expiry": expiry.isoformat()}
             )
             db.add(audit)
             db.commit()
             logger.info(f"Started trial for user {phone}")
+            admin_notifier.notify_trial_started(phone, expiry)
         except Exception:
             db.rollback()
             raise
@@ -307,6 +311,13 @@ class UserManager:
                 logger.info(f"Upgraded user {phone} to premium via {payment_method or 'unknown'} for {duration_days} days. New expiry: {user.expiry_date}")
                 db.refresh(user)
                 logger.info(f"VERIFICATION - User {phone} expiry after commit/refresh: {user.expiry_date}")
+                admin_notifier.notify_upgrade(
+                    phone=phone,
+                    tier=str(tier),
+                    duration_days=duration_days,
+                    method=payment_method,
+                    telegram_id=user.telegram_id,
+                )
         except Exception:
             db.rollback()
             raise
@@ -331,6 +342,7 @@ class UserManager:
                 db.add(audit)
                 db.commit()
                 logger.info(f"Downgraded user {phone} to free")
+                admin_notifier.notify_downgrade(phone, to_tier="free")
 
                 # Handle feed restrictions
                 if feed_config_manager:
@@ -531,6 +543,11 @@ class UserManager:
             db.add(audit)
             db.commit()
             logger.info(f"Applied referral bonus: {referrer.phone} -> {user.phone}")
+            admin_notifier.notify_referral_applied(
+                referred_phone=user.phone,
+                referrer_phone=referrer.phone,
+                bonus_days=bonus_days,
+            )
 
         except Exception:
             db.rollback()

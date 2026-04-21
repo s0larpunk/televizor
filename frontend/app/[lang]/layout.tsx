@@ -70,6 +70,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     },
     twitter: {
       card: 'summary_large_image',
+      site: '@televizor_app',
+      creator: '@televizor_app',
       title: t.landing?.hero?.title || 'Tame Your Telegram Chaos',
       description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds.",
       images: ['/og-image.png'],

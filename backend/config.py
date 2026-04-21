@@ -64,3 +64,10 @@ SESSION_ENCRYPTION_KEY = os.getenv("SESSION_ENCRYPTION_KEY")
 # Admin phone hash (SHA-256) — store hash in env instead of raw phone for privacy
 # Generate with: python -c "from utils import hash_phone; print(hash_phone('+1234567890'))"
 ADMIN_PHONE_HASH = os.getenv("ADMIN_PHONE_HASH")
+
+# Admin Telegram DM notifications (new: direct chat_id, does not require the
+# admin to be a registered user). Get your chat_id by messaging @userinfobot
+# on Telegram, or by starting a chat with the bot and inspecting
+# https://api.telegram.org/bot<TOKEN>/getUpdates.
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "")
+ADMIN_NOTIFICATIONS_ENABLED = os.getenv("ADMIN_NOTIFICATIONS_ENABLED", "false").lower() == "true"

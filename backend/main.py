@@ -294,10 +294,18 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
     try:
         hashed_phone = hash_phone(normalized_phone)
 
-        # Check if we have a known Telegram ID for this phone
+        # Check if we have a known Telegram ID for this phone.
+        # IMPORTANT: look up by HASHED phone (canonical key). Do NOT call
+        # get_subscription_status here — it auto-creates a user row, and
+        # passing the raw phone would create a duplicate row keyed on the
+        # raw E.164 string (the verify-code path keys on the hash).
         try:
-            status = user_manager.get_subscription_status(normalized_phone)
-            user_identifier = str(status.telegram_id) if status.telegram_id else normalized_phone
+            existing_user = user_manager.get_user_by_phone(hashed_phone)
+            user_identifier = (
+                str(existing_user.telegram_id)
+                if existing_user and existing_user.telegram_id
+                else normalized_phone
+            )
         except Exception:
             user_identifier = normalized_phone
 

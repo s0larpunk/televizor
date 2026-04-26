@@ -11,6 +11,7 @@ import string
 from utils import encrypt_session, decrypt_session
 from sql_models import AuditLog
 import admin_notifier
+from notify_helper import notify_change
 
 logger = logging.getLogger(__name__)
 
@@ -139,6 +140,7 @@ class UserManager:
             db.commit()
             logger.info(f"Started trial for user {phone}")
             admin_notifier.notify_trial_started(phone, expiry)
+            notify_change(f"tier:{phone}:trial")
         except Exception:
             db.rollback()
             raise
@@ -318,6 +320,7 @@ class UserManager:
                     method=payment_method,
                     telegram_id=user.telegram_id,
                 )
+                notify_change(f"tier:{phone}:{tier}")
         except Exception:
             db.rollback()
             raise
@@ -343,6 +346,7 @@ class UserManager:
                 db.commit()
                 logger.info(f"Downgraded user {phone} to free")
                 admin_notifier.notify_downgrade(phone, to_tier="free")
+                notify_change(f"tier:{phone}:free")
 
                 # Handle feed restrictions
                 if feed_config_manager:

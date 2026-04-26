@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from sql_models import Feed
 from models import FeedConfig, FilterConfig, SubscriptionTier
+from notify_helper import notify_change
 
 class FeedConfigManager:
     """Manages feed configurations (persistence via SQL)."""
@@ -118,7 +119,9 @@ class FeedConfigManager:
             db.add(db_feed)
             db.commit()
             db.refresh(db_feed)
-            return self._to_pydantic(db_feed)
+            result = self._to_pydantic(db_feed)
+            notify_change(f"create:{user_id}:{db_feed.id}")
+            return result
         except Exception:
             db.rollback()
             raise
@@ -154,7 +157,9 @@ class FeedConfigManager:
 
             db.commit()
             db.refresh(feed)
-            return self._to_pydantic(feed)
+            result = self._to_pydantic(feed)
+            notify_change(f"update:{user_id}:{feed_id}")
+            return result
         except Exception:
             db.rollback()
             raise
@@ -171,6 +176,7 @@ class FeedConfigManager:
 
             db.delete(feed)
             db.commit()
+            notify_change(f"delete:{user_id}:{feed_id}")
             return True
         except Exception:
             db.rollback()

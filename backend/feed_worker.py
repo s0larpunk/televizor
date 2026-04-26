@@ -1,4 +1,6 @@
 import asyncio
+import hashlib
+import json
 import logging
 import os
 import re
@@ -14,6 +16,7 @@ from models import SubscriptionTier
 from sql_models import Feed
 from database import SessionLocal
 from redis_client import RateLimiter
+import notify_helper
 import config
 
 logging.basicConfig(
@@ -38,49 +41,114 @@ class FeedWorker:
         self.active_handlers: Dict[str, Set] = {}  # user_id -> set of handler references
         self.user_config_hashes: Dict[str, str] = {} # user_id -> config hash
         self.running = False
+        self._change_event: Optional[asyncio.Event] = None
+        self._listener_task: Optional[asyncio.Task] = None
 
+    # Safety-net resync interval. Worker normally wakes on a NOTIFY from
+    # Postgres LISTEN; this timeout ensures it still reconciles state if a
+    # NOTIFY was missed (e.g. during a listener reconnect). Higher than the
+    # old 10s poll because the common case is now event-driven.
+    _RESYNC_TIMEOUT = 30.0
 
-    
     async def start(self):
         """Start the feed worker."""
         self.running = True
+        self._change_event = asyncio.Event()
+        # Set the event once at boot so the first iteration syncs immediately
+        # without waiting for either a NOTIFY or the timeout.
+        self._change_event.set()
+        self._listener_task = asyncio.create_task(
+            notify_helper.listen_for_changes(self._change_event)
+        )
         logger.info("Feed worker started")
-        
+
         while self.running:
             try:
                 await self._sync_feeds()
-                await asyncio.sleep(10)  # Check for config changes every 10 seconds
+                # Wait for either a NOTIFY (instant) or the safety-net timeout.
+                # Clear before waiting so we don't process the same notify twice.
+                self._change_event.clear()
+                try:
+                    await asyncio.wait_for(
+                        self._change_event.wait(),
+                        timeout=self._RESYNC_TIMEOUT,
+                    )
+                except asyncio.TimeoutError:
+                    pass  # periodic safety-net resync
             except Exception as e:
                 logger.error(f"Error in feed worker: {e}")
                 await asyncio.sleep(5)
-    
+
     async def stop(self):
         """Stop the feed worker."""
         self.running = False
+        if self._listener_task is not None:
+            self._listener_task.cancel()
+            try:
+                await self._listener_task
+            except (asyncio.CancelledError, Exception):
+                pass
         logger.info("Feed worker stopped")
     
+    @staticmethod
+    def _canonical_state_hash(feeds: list, sub_status) -> str:
+        """Deterministic hash of state that actually affects handler setup.
+
+        Deliberately EXCLUDES:
+            - feed.error  → volatile, gets set/cleared by forwarding errors,
+              causing the worker to re-register handlers every loop and spam
+              "Config changed" logs.
+            - feed.name   → cosmetic, no effect on routing.
+            - sub_status.expiry_date / trial_start_date → only is_expired
+              matters for handler logic.
+
+        Uses sorted JSON to be order-independent (Postgres JSONB does not
+        preserve key order across queries).
+        """
+        state = {
+            "tier": str(sub_status.tier),
+            "expired": bool(sub_status.is_expired),
+            "feeds": sorted(
+                [
+                    {
+                        "id": f.id,
+                        "active": bool(f.active),
+                        "delay_enabled": bool(getattr(f, "delay_enabled", True)),
+                        "src": sorted(f.source_channel_ids or []),
+                        "dst": f.destination_channel_id,
+                        "filters": f.filters.model_dump() if f.filters else None,
+                        "source_filters": (
+                            {
+                                str(k): v.model_dump()
+                                for k, v in sorted((f.source_filters or {}).items())
+                            }
+                        ),
+                    }
+                    for f in feeds
+                ],
+                key=lambda x: x["id"] or "",
+            ),
+        }
+        return hashlib.sha256(
+            json.dumps(state, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()
+
     async def _sync_feeds(self):
         """Sync active feeds with current configuration."""
         active_feeds = self.feed_config_manager.get_all_active_feeds()
-        
+
         # Group feeds by user
         feeds_by_user: Dict[str, list] = {}
         for user_id, feed in active_feeds:
-            # logger.info(f"Syncing feed for user: {repr(user_id)}")
             if user_id not in feeds_by_user:
                 feeds_by_user[user_id] = []
             feeds_by_user[user_id].append(feed)
-        
+
         # Set up handlers for each user
         for user_id, feeds in feeds_by_user.items():
-            # Compute config hash to detect changes
-            sorted_feeds = sorted(feeds, key=lambda f: f.id or "")
-            current_hash = str([f.model_dump() for f in sorted_feeds])
-            
-            # Also check subscription status as part of state
             sub_status = self.user_manager.get_subscription_status(user_id)
-            current_hash += f"_{sub_status.tier}_{sub_status.is_expired}"
-            
+            current_hash = self._canonical_state_hash(feeds, sub_status)
+
             if user_id not in self.active_handlers or self.user_config_hashes.get(user_id) != current_hash:
                 logger.info(f"Config changed for user {redact_phone(user_id)}, refreshing handlers")
                 await self._setup_user_handlers(user_id, feeds, sub_status)
@@ -198,7 +266,49 @@ class FeedWorker:
                     if source_id not in source_to_feeds:
                         source_to_feeds[source_id] = []
                     source_to_feeds[source_id].append(feed)
-            
+
+            # CRITICAL: hydrate each source channel into Telethon's entity
+            # cache. When a session is loaded from StringSession, the cache
+            # starts empty and the update dispatcher silently drops events
+            # for channels it does not recognise — even if the user IS a
+            # member. Resolving the entity once subscribes the dispatcher.
+            #
+            # We try the raw positive ID first (matches what the frontend
+            # stores) and fall back to the marked -100<id> form, which is
+            # what Telethon uses internally for channels.
+            for source_id in source_to_feeds.keys():
+                resolved = False
+                for candidate in (source_id, int(f"-100{source_id}") if source_id > 0 else source_id):
+                    try:
+                        await client.get_input_entity(candidate)
+                        resolved = True
+                        break
+                    except (ValueError, ChannelInvalidError, ChannelPrivateError):
+                        continue
+                    except Exception as e:
+                        logger.debug(f"Resolve attempt failed for {candidate}: {e}")
+                        continue
+                if not resolved:
+                    # Last-ditch effort: refresh the dialog list, which
+                    # populates the cache with every chat the user is in.
+                    try:
+                        await client.get_dialogs(limit=None)
+                        await client.get_input_entity(source_id)
+                        resolved = True
+                    except Exception as e:
+                        logger.warning(
+                            f"Could not resolve source channel {source_id} "
+                            f"for user {redact_phone(user_id)}: {e}. "
+                            f"User likely is not a member."
+                        )
+
+            # Replay any updates that arrived while disconnected. Without
+            # this, messages sent between reconnects are silently lost.
+            try:
+                await client.catch_up()
+            except Exception as e:
+                logger.debug(f"catch_up failed for {redact_phone(user_id)}: {e}")
+
             # Album buffering: (source_id, grouped_id) -> { 'message_ids': set, 'timer': Task, 'feeds': list }
             pending_albums = {}
 

@@ -48,5 +48,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
     // Matcher ignoring `/_next/` and `/api/`
-    matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt).*)'],
+    matcher: ['/((?!api|vk-rss|_next/static|_next/image|favicon.ico|icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt).*)'],
 };

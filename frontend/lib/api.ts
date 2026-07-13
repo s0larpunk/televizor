@@ -9,6 +9,16 @@ export interface Channel {
     has_photo?: boolean;
 }
 
+export interface Topic {
+    id: number;
+    title: string;
+    icon_color?: number | null;
+    icon_emoji_id?: string | null;
+    closed: boolean;
+    hidden: boolean;
+    pinned: boolean;
+}
+
 export interface Folder {
     id: number;
     title: string;
@@ -33,6 +43,12 @@ export interface Feed {
     delay_enabled?: boolean;
     filters?: FilterConfig;
     source_filters?: Record<number, FilterConfig>;
+    /**
+     * Per-source forum-topic whitelist. Keys are source channel IDs, values
+     * are the topic IDs to forward. Missing key or empty array = forward all
+     * topics (the default for non-forum channels and unrestricted forums).
+     */
+    source_topics?: Record<number, number[]>;
     error?: string;
     requires_premium?: boolean;
 }
@@ -123,6 +139,15 @@ export class ApiClient {
         return this.request('/api/folders/list');
     }
 
+    /**
+     * List forum topics (subchats) for a supergroup. Returns an empty array
+     * for non-forum channels — the caller should treat that as "this source
+     * has no subchats; all messages forward."
+     */
+    async listChannelTopics(channelId: number): Promise<{ topics: Topic[] }> {
+        return this.request(`/api/channels/${channelId}/topics`);
+    }
+
     // Feeds
     async listFeeds(): Promise<{ feeds: Feed[] }> {
         return this.request('/api/feeds/list');
@@ -139,10 +164,26 @@ export class ApiClient {
         });
     }
 
-    async createFeed(name: string, source_channel_ids: number[], destination_channel_id: number, delay_enabled: boolean = true, filters?: FilterConfig, source_filters?: Record<number, FilterConfig>) {
+    async createFeed(
+        name: string,
+        source_channel_ids: number[],
+        destination_channel_id: number,
+        delay_enabled: boolean = true,
+        filters?: FilterConfig,
+        source_filters?: Record<number, FilterConfig>,
+        source_topics?: Record<number, number[]>,
+    ) {
         return this.request('/api/feeds/create', {
             method: 'POST',
-            body: JSON.stringify({ name, source_channel_ids, destination_channel_id, delay_enabled, filters, source_filters }),
+            body: JSON.stringify({
+                name,
+                source_channel_ids,
+                destination_channel_id,
+                delay_enabled,
+                filters,
+                source_filters,
+                source_topics,
+            }),
         });
     }
 

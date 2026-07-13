@@ -114,6 +114,9 @@ async def lifespan(app: FastAPI):
                     EXCEPTION WHEN duplicate_table THEN NULL;
                     END $$""",
                     "UPDATE feeds SET name = 'Unnamed' WHERE name IS NULL",
+                    # Forum-topic (subchat) whitelist column. Nullable so
+                    # legacy rows continue to work — null = forward all.
+                    "ALTER TABLE feeds ADD COLUMN IF NOT EXISTS source_topics JSON",
                 ]
             else:
                 logger.info("Using SQLite database")
@@ -122,6 +125,10 @@ async def lifespan(app: FastAPI):
                     "CREATE INDEX IF NOT EXISTS ix_feeds_active ON feeds (active)",
                     "CREATE INDEX IF NOT EXISTS ix_web_sessions_phone ON web_sessions (phone)",
                     "UPDATE feeds SET name = 'Unnamed' WHERE name IS NULL",
+                    # SQLite has no ADD COLUMN IF NOT EXISTS; the per-statement
+                    # try/except below treats a duplicate-column error as a
+                    # no-op so this is idempotent.
+                    "ALTER TABLE feeds ADD COLUMN source_topics JSON",
                 ]
 
             for sql in migrations:
@@ -326,6 +333,19 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
         temp_session_id = str(uuid.uuid4())
 
         session_string = user_manager.get_session(hashed_phone, instance_id=config.INSTANCE_ID)
+
+        # CRITICAL: evict any cached TelegramManager for this identifier
+        # before sending. Telethon caches the phone_code_hash inside the
+        # client instance; when we reuse the same client across retries,
+        # send_code_request internally routes through ResendCodeRequest,
+        # which cycles through delivery options (app → SMS → call) and
+        # then errors with "all available options exhausted" after a few
+        # retries. A fresh client always issues a clean SendCodeRequest.
+        # If the user is already authenticated, the new client will load
+        # the same session_string and return ALREADY_AUTHENTICATED — no
+        # OTP is sent in that path either way.
+        await cleanup_client(user_identifier)
+
         manager = get_telegram_manager(user_identifier, session_string)
         result = await manager.send_code(normalized_phone)
 
@@ -416,7 +436,19 @@ async def verify_code(request: Request, body: models.VerifyCodeRequest, response
             me = await manager.client.get_me()
             telegram_id = me.id
             logger.info(f"Authenticated as Telegram ID: {telegram_id}")
-            
+
+            # Ensure the User row exists BEFORE writing anything that
+            # foreign-keys to users.phone. update_telegram_id silently
+            # no-ops when the user is missing, and save_session below
+            # blows up with a FK violation on user_sessions_user_phone_fkey.
+            # Calling get_subscription_status here is the canonical path
+            # that creates the User row if absent (with race-safe
+            # IntegrityError handling). The status value gets reused below
+            # so we don't query twice.
+            status, is_new_user = user_manager.get_subscription_status(
+                phone, return_is_new=True,
+            )
+
             # Update DB
             user_manager.update_telegram_id(phone, telegram_id)
             # phone here is hashed. Correct.
@@ -460,13 +492,19 @@ async def verify_code(request: Request, body: models.VerifyCodeRequest, response
             **COOKIE_SETTINGS
         )
         
-        # Ensure user exists and apply referral bonus if applicable
-        is_new_user = False
+        # `status` and `is_new_user` were already populated in the
+        # post-verification block above (where we ensured the User row
+        # exists before any FK-dependent inserts). Initialise defensively
+        # in case the upper try-block raised before they were assigned —
+        # we still want to set the cookie and return.
         try:
-            # Check if this is a new user
-            status, is_new_user = user_manager.get_subscription_status(phone, return_is_new=True)
-            # phone is hashed. Correct.
-            
+            status  # type: ignore[used-before-assignment]
+        except NameError:
+            status, is_new_user = user_manager.get_subscription_status(
+                phone, return_is_new=True,
+            )
+
+        try:
             # Apply referral bonus if new user OR existing user with no active sub (to fix missed referrals)
             if body.referral_code:
                 should_apply = is_new_user
@@ -531,7 +569,12 @@ async def verify_password(
         session_string = user_manager.get_session(phone, instance_id=config.INSTANCE_ID)
         manager = get_telegram_manager(user_identifier, session_string)
         await manager.verify_password(body.password)
-        
+
+        # Ensure the User row exists before save_session. user_sessions
+        # has a FK to users.phone; without this guard the INSERT below
+        # fails with user_sessions_user_phone_fkey violations.
+        user_manager.get_subscription_status(phone)
+
         # After successful verification, save the session string
         session_string = await manager.get_session_string()
         if session_string:
@@ -666,6 +709,39 @@ async def list_folders(response: Response, session_id: Optional[str] = Cookie(No
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.get("/api/channels/{channel_id}/topics")
+async def list_channel_topics(
+    channel_id: int,
+    response: Response,
+    session_id: Optional[str] = Cookie(None),
+):
+    """List forum topics (subchats) for a supergroup.
+
+    Returns {"topics": []} for non-forum channels — frontend should treat
+    that as "no topic selection UI; forward all messages." For forums,
+    each topic includes id, title, icon metadata, and state flags.
+    """
+    session = get_web_session(session_id) if session_id else None
+    if not session or not session.authenticated:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    try:
+        phone = session.phone
+        user_identifier = session.user_identifier
+
+        session_string = user_manager.get_session(phone, instance_id=config.INSTANCE_ID)
+        manager = get_telegram_manager(user_identifier, session_string)
+        topics = await manager.get_channel_topics(channel_id)
+        return {"topics": topics}
+    except (SessionRevokedError, AuthKeyError):
+        await handle_revoked_session(session_id, session.phone)
+        response.delete_cookie("session_id")
+        raise HTTPException(status_code=401, detail="Telegram session revoked. Please login again.")
+    except Exception as e:
+        logger.error(f"Error listing topics for {channel_id}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/api/channels/{channel_id}/photo")
 async def get_channel_photo(
     channel_id: int,
@@ -791,7 +867,8 @@ async def create_feed(
             destination_channel_id=feed.destination_channel_id,
             active=True,
             filters=feed.filters,
-            source_filters=feed.source_filters or {}
+            source_filters=feed.source_filters or {},
+            source_topics=feed.source_topics or {},
         )
 
         phone = session.phone
@@ -1045,12 +1122,20 @@ async def import_feeds(
 
         for feed_data in feeds_to_import:
             try:
+                # Topic whitelist round-trips as {channel_id_str: [int, ...]}.
+                # Coerce keys to int and drop empty whitelists for cleanliness.
+                imported_topics = {}
+                for k, v in (feed_data.get("source_topics") or {}).items():
+                    if v:
+                        imported_topics[int(k)] = [int(x) for x in v]
+
                 feed = models.FeedConfig(
                     name=feed_data["name"],
                     source_channel_ids=feed_data["source_channel_ids"],
                     destination_channel_id=feed_data["destination_channel_id"],
                     active=feed_data.get("active", True),
-                    filters=models.FilterConfig(**feed_data["filters"]) if feed_data.get("filters") else None
+                    filters=models.FilterConfig(**feed_data["filters"]) if feed_data.get("filters") else None,
+                    source_topics=imported_topics,
                 )
 
                 # Fast-fail: filter permission check
@@ -1522,6 +1607,11 @@ async def payment_webhook(
         raise HTTPException(status_code=400, detail="Invalid JSON")
     except Exception as e:
         logger.error(f"Webhook error: {e}")
+        admin_notifier.notify_error(
+            category="telegram-bot",
+            summary="webhook processing failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -1719,6 +1809,11 @@ async def create_stripe_checkout(request: Request):
         
     except Exception as e:
         logger.error(f"Error creating Stripe checkout: {e}")
+        admin_notifier.notify_error(
+            category="stripe",
+            summary="checkout creation failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -1796,6 +1891,11 @@ async def create_upgrade_checkout(request: Request):
         raise
     except Exception as e:
         logger.error(f"Error creating upgrade checkout: {e}")
+        admin_notifier.notify_error(
+            category="stripe",
+            summary="upgrade checkout failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/payment/stripe-verify")
@@ -1956,6 +2056,11 @@ async def stripe_webhook(request: Request):
         
     except Exception as e:
         logger.error(f"Stripe webhook error: {e}")
+        admin_notifier.notify_error(
+            category="stripe",
+            summary="webhook processing failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=400, detail=str(e))
 
 
@@ -2059,6 +2164,11 @@ async def create_tbank_payment(request: Request):
         
     except Exception as e:
         logger.error(f"Error creating T-Bank payment: {e}")
+        admin_notifier.notify_error(
+            category="tbank",
+            summary="payment init failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -2149,6 +2259,11 @@ async def tbank_webhook(request: Request):
         
     except Exception as e:
         logger.error(f"T-Bank webhook error: {e}")
+        admin_notifier.notify_error(
+            category="tbank",
+            summary="webhook processing failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         # Still return OK to prevent retries for malformed requests
         return PlainTextResponse("OK", status_code=200)
 
@@ -2260,6 +2375,15 @@ async def create_coinbase_charge(request: Request, body: models.CreateCoinbaseCh
         }
     except Exception as e:
         logger.error(f"Error creating Coinbase charge: {e}")
+        # Note: the underlying CoinbasePaymentService.create_charge already
+        # notifies on transport failures. We only get here for unexpected
+        # exceptions in the endpoint wrapper itself, so always alert.
+        admin_notifier.notify_error(
+            category="coinbase",
+            summary="checkout endpoint failed",
+            detail=f"{type(e).__name__}: {e}",
+            user_phone=phone,
+        )
         raise HTTPException(status_code=500, detail="Failed to create payment charge")
 
 @app.post("/api/webhooks/coinbase")
@@ -2310,4 +2434,9 @@ async def coinbase_webhook(request: Request):
         return {"status": "success"}
     except Exception as e:
         logger.error(f"Error processing Coinbase webhook: {e}")
+        admin_notifier.notify_error(
+            category="coinbase",
+            summary="webhook processing failed",
+            detail=f"{type(e).__name__}: {e}",
+        )
         raise HTTPException(status_code=500, detail="Webhook processing failed")

@@ -27,6 +27,17 @@ class FeedConfigManager:
             for k, v in feed_model.source_filters.items():
                 source_filters[int(k)] = FilterConfig(**v)
 
+        # source_topics may be None on legacy rows that predate forum
+        # support — treat as empty (forward all topics).
+        source_topics: Dict[int, list] = {}
+        raw_topics = getattr(feed_model, "source_topics", None)
+        if raw_topics:
+            for k, v in raw_topics.items():
+                # Only keep non-empty whitelists; an empty list is the
+                # same as "no filter" so we drop it to keep the shape clean.
+                if v:
+                    source_topics[int(k)] = [int(x) for x in v]
+
         return FeedConfig(
             id=feed_model.id,
             name=feed_model.name,
@@ -36,6 +47,7 @@ class FeedConfigManager:
             delay_enabled=feed_model.delay_enabled,
             filters=filters,
             source_filters=source_filters,
+            source_topics=source_topics,
             error=feed_model.error
         )
 
@@ -103,6 +115,11 @@ class FeedConfigManager:
             # Convert Pydantic models to dicts for JSON columns
             filters_dict = feed.filters.model_dump() if feed.filters else None
             source_filters_dict = {str(k): v.model_dump() for k, v in feed.source_filters.items()} if feed.source_filters else None
+            # JSON columns store keys as strings; coerce here so reads round-trip cleanly.
+            source_topics_dict = (
+                {str(k): list(v) for k, v in feed.source_topics.items() if v}
+                if getattr(feed, "source_topics", None) else None
+            )
 
             db_feed = Feed(
                 id=feed.id,
@@ -114,6 +131,7 @@ class FeedConfigManager:
                 delay_enabled=feed.delay_enabled,
                 filters=filters_dict,
                 source_filters=source_filters_dict,
+                source_topics=source_topics_dict,
                 error=feed.error
             )
             db.add(db_feed)
@@ -152,6 +170,17 @@ class FeedConfigManager:
                              for k, v in value.items():
                                  val_to_store[str(k)] = v.model_dump() if hasattr(v, 'model_dump') else v
                              setattr(feed, key, val_to_store)
+                    elif key == 'source_topics':
+                         if not value:
+                             setattr(feed, key, None)
+                         else:
+                             # JSON columns: stringify keys, drop empty whitelists.
+                             cleaned = {
+                                 str(k): [int(x) for x in v]
+                                 for k, v in value.items()
+                                 if v
+                             }
+                             setattr(feed, key, cleaned or None)
                     else:
                         setattr(feed, key, value)
 

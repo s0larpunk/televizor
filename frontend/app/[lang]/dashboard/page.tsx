@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, useRef, Suspense } from 'react';
-import { api, type Channel, type Feed, type SubscriptionStatus, type FilterConfig, type ReferralInfo, type Folder } from '@/lib/api';
+import { useCallback, useEffect, useState, useRef, Suspense } from 'react';
+import { api, type Channel, type Feed, type SubscriptionStatus, type FilterConfig, type ReferralInfo, type Folder, type Topic } from '@/lib/api';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import LoginRequired from '@/components/LoginRequired';
@@ -705,6 +705,68 @@ function CreateFeedModal({
     const [globalFilters, setGlobalFilters] = useState<FilterConfig | undefined>(initialFeed?.filters);
     const [sourceFilters, setSourceFilters] = useState<Record<number, FilterConfig>>(initialFeed?.source_filters || {});
 
+    /**
+     * Forum-topic state (subchats).
+     *
+     * topicsByChannel:
+     *   undefined   = not fetched yet
+     *   'loading'   = fetch in-flight
+     *   []          = fetched, channel is not a forum (no subchats)
+     *   [Topic, ..] = fetched, channel is a forum
+     *
+     * selectedTopics:
+     *   Per-source whitelist of topic IDs. An empty array (or missing key)
+     *   means "no whitelist — forward all topics." We pre-populate this
+     *   from initialFeed so editing preserves the user's choice.
+     *
+     * expandedSource: which source's topic list is currently expanded in
+     *   the source-picker step. Only one at a time to keep the list tidy.
+     */
+    const [topicsByChannel, setTopicsByChannel] = useState<Record<number, Topic[] | 'loading'>>({});
+    const [selectedTopics, setSelectedTopics] = useState<Record<number, number[]>>(initialFeed?.source_topics || {});
+    const [expandedSource, setExpandedSource] = useState<number | null>(null);
+
+    /**
+     * Lazy-fetch topics for a channel. No-op if already fetched or in flight.
+     * On error or non-forum channel, stores [] so we don't refetch.
+     */
+    const ensureTopicsLoaded = useCallback(async (channelId: number) => {
+        if (topicsByChannel[channelId] !== undefined) return;
+        setTopicsByChannel(prev => ({ ...prev, [channelId]: 'loading' }));
+        try {
+            const result = await api.listChannelTopics(channelId);
+            setTopicsByChannel(prev => ({ ...prev, [channelId]: result.topics }));
+        } catch {
+            // Non-fatal: treat as non-forum so the UI doesn't block on it.
+            setTopicsByChannel(prev => ({ ...prev, [channelId]: [] }));
+        }
+    }, [topicsByChannel]);
+
+    const toggleTopic = (channelId: number, topicId: number) => {
+        setSelectedTopics(prev => {
+            const current = prev[channelId] || [];
+            const next = current.includes(topicId)
+                ? current.filter(t => t !== topicId)
+                : [...current, topicId];
+            // Empty list = "no whitelist" (forward all). Drop the key entirely
+            // so the saved feed reflects the default cleanly.
+            if (next.length === 0) {
+                const { [channelId]: _, ...rest } = prev;
+                return rest;
+            }
+            return { ...prev, [channelId]: next };
+        });
+    };
+
+    const selectAllTopics = (channelId: number) => {
+        // "Select all" means "forward all," which on the wire is an empty
+        // whitelist. Just clear the entry instead of writing every id.
+        setSelectedTopics(prev => {
+            const { [channelId]: _, ...rest } = prev;
+            return rest;
+        });
+    };
+
     const [filterForm, setFilterForm] = useState({
         keywordsInclude: initialFeed?.filters?.keywords_include.join(', ') || '',
         keywordsExclude: initialFeed?.filters?.keywords_exclude.join(', ') || '',
@@ -754,15 +816,47 @@ function CreateFeedModal({
     const toggleSource = (id: number) => {
         const scrollTop = sourceScrollRef.current?.scrollTop || 0;
 
-        setSelectedSources(prev =>
-            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-        );
+        setSelectedSources(prev => {
+            const wasSelected = prev.includes(id);
+            if (wasSelected) {
+                // Drop topic state too: an unselected source has no business
+                // contributing to source_topics on save.
+                setSelectedTopics(t => {
+                    const { [id]: _, ...rest } = t;
+                    return rest;
+                });
+                if (expandedSource === id) setExpandedSource(null);
+                return prev.filter(x => x !== id);
+            }
+            // Topics are fetched on-demand when the user clicks the chevron.
+            // Auto-fetching here would fire one Telegram API call per added
+            // source, which adds noticeable latency for users with many
+            // sources and can hit FloodWait at scale.
+            return [...prev, id];
+        });
 
         requestAnimationFrame(() => {
             if (sourceScrollRef.current) {
                 sourceScrollRef.current.scrollTop = scrollTop;
             }
         });
+    };
+
+    /**
+     * Open or close the topic panel for a source. Lazy-fetches topics the
+     * first time the panel opens for that channel; subsequent opens reuse
+     * the cached result. If editing an existing feed that already has a
+     * topic whitelist for this source, we still need to fetch the labels
+     * to render meaningful checkboxes — the cache miss is acceptable
+     * because it only fires when the user actually opens the panel.
+     */
+    const handleToggleExpand = (channelId: number) => {
+        if (expandedSource === channelId) {
+            setExpandedSource(null);
+            return;
+        }
+        setExpandedSource(channelId);
+        void ensureTopicsLoaded(channelId);
     };
 
     const handleTargetChange = (newTarget: 'global' | number) => {
@@ -871,6 +965,18 @@ function CreateFeedModal({
                 }
             }
 
+            // Build source_topics from selectedTopics, dropping entries for
+            // sources that aren't actually selected (defensive — the toggle
+            // already cleans these up). Sources with empty whitelists were
+            // already pruned by toggleTopic/selectAllTopics.
+            const finalSourceTopics: Record<number, number[]> = {};
+            for (const sourceId of selectedSources) {
+                const topicIds = selectedTopics[sourceId];
+                if (topicIds && topicIds.length > 0) {
+                    finalSourceTopics[sourceId] = topicIds;
+                }
+            }
+
             if (initialFeed) {
                 await api.updateFeed(initialFeed.id, {
                     name: feedName,
@@ -878,10 +984,19 @@ function CreateFeedModal({
                     destination_channel_id: selectedDest,
                     delay_enabled: delayEnabled,
                     filters: finalGlobalFilters,
-                    source_filters: finalSourceFilters
+                    source_filters: finalSourceFilters,
+                    source_topics: finalSourceTopics,
                 });
             } else {
-                await api.createFeed(feedName, selectedSources, selectedDest!, delayEnabled, finalGlobalFilters, finalSourceFilters);
+                await api.createFeed(
+                    feedName,
+                    selectedSources,
+                    selectedDest!,
+                    delayEnabled,
+                    finalGlobalFilters,
+                    finalSourceFilters,
+                    finalSourceTopics,
+                );
             }
             onSuccess();
         } catch (err: any) {
@@ -944,29 +1059,168 @@ function CreateFeedModal({
                         <div ref={sourceScrollRef} className="flex-1 overflow-y-auto pe-2 custom-scrollbar mb-6" style={{ maxHeight: 'calc(90vh - 350px)' }}>
                             <div className="space-y-1">
                                 {filteredSourceChannels
-                                    .map(ch => (
-                                        <div
-                                            key={ch.id}
-                                            onClick={() => toggleSource(ch.id)}
-                                            className={`flex items-center gap-4 p-3 rounded-md cursor-pointer transition-colors border ${selectedSources.includes(ch.id)
-                                                ? 'bg-accent/10 border-accent/30'
-                                                : 'bg-surface-2/50 border-transparent hover:bg-surface-2'
-                                                }`}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedSources.includes(ch.id)}
-                                                onChange={() => { }}
-                                                onClick={(e) => e.stopPropagation()}
-                                                className="w-4 h-4 rounded-sm border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2 pointer-events-none"
-                                            />
-                                            <ChannelIcon channelId={ch.id} title={ch.title} hasPhoto={ch.has_photo} />
-                                            <div className="flex-1 min-w-0">
-                                                <div className="font-500 text-text-primary truncate">{ch.title}</div>
-                                                <div className="text-sm text-text-tertiary">{ch.type}</div>
+                                    .map(ch => {
+                                        const isSelected = selectedSources.includes(ch.id);
+                                        const topics = topicsByChannel[ch.id];
+                                        const hasTopics = Array.isArray(topics) && topics.length > 0;
+                                        const isLoading = topics === 'loading';
+                                        const isFetched = Array.isArray(topics);
+                                        const isExpanded = expandedSource === ch.id;
+                                        const whitelist = selectedTopics[ch.id] || [];
+                                        const allowAllTopics = whitelist.length === 0;
+                                        // Only groups/supergroups can have forum topics. Broadcast
+                                        // channels are filtered out so we don't tease a chevron the
+                                        // server can never populate.
+                                        const canHaveTopics = ch.type === 'group';
+
+                                        return (
+                                            <div key={ch.id}>
+                                                <div
+                                                    onClick={() => toggleSource(ch.id)}
+                                                    className={`flex items-center gap-4 p-3 rounded-md cursor-pointer transition-colors border ${isSelected
+                                                        ? 'bg-accent/10 border-accent/30'
+                                                        : 'bg-surface-2/50 border-transparent hover:bg-surface-2'
+                                                        }`}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isSelected}
+                                                        onChange={() => { }}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="w-4 h-4 rounded-sm border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2 pointer-events-none"
+                                                    />
+                                                    <ChannelIcon channelId={ch.id} title={ch.title} hasPhoto={ch.has_photo} />
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="font-500 text-text-primary truncate">{ch.title}</div>
+                                                        <div className="text-sm text-text-tertiary flex items-center gap-2">
+                                                            <span>{ch.type}</span>
+                                                            {isSelected && hasTopics && (
+                                                                <span className="text-accent">
+                                                                    · {allowAllTopics
+                                                                        ? `${topics.length} ${t('modal.topics.allTopics')}`
+                                                                        : `${whitelist.length}/${topics.length} ${t('modal.topics.topicsLabel')}`}
+                                                                </span>
+                                                            )}
+                                                            {/* Hint for fetched-but-empty groups so users understand why
+                                                                the panel is empty after they checked. */}
+                                                            {isSelected && canHaveTopics && isFetched && !hasTopics && (
+                                                                <span className="text-text-tertiary">· {t('modal.topics.noSubchatsShort')}</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    {canHaveTopics && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                // Stop both the click and the synthetic event so the
+                                                                // parent row's onClick (which toggles selection and
+                                                                // re-sorts the list) never fires when the user is
+                                                                // aiming for the chevron. Mouse-down stop is the one
+                                                                // that matters in some browsers — the row's onClick
+                                                                // is on the same div, so without it a glancing miss
+                                                                // can still bubble.
+                                                                e.stopPropagation();
+                                                                e.preventDefault();
+                                                                handleToggleExpand(ch.id);
+                                                            }}
+                                                            onMouseDown={(e) => e.stopPropagation()}
+                                                            className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-500 border transition-colors ${
+                                                                isExpanded
+                                                                    ? 'bg-accent/15 border-accent/40 text-accent'
+                                                                    : 'bg-surface-2 border-surface-3 text-text-secondary hover:bg-surface-3 hover:text-text-primary'
+                                                            }`}
+                                                            aria-label={t('modal.topics.toggle')}
+                                                            title={t('modal.topics.toggle')}
+                                                        >
+                                                            <span className="hidden sm:inline">{t('modal.topics.button')}</span>
+                                                            <svg
+                                                                className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                                                                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                                            >
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                            </svg>
+                                                        </button>
+                                                    )}
+                                                </div>
+
+                                                {isExpanded && (
+                                                    <div className="ms-9 mt-1 mb-2 p-3 bg-surface-2/30 border border-surface-3 rounded-md">
+                                                        {isLoading && (
+                                                            <div className="text-sm text-text-tertiary py-2">{t('modal.topics.loading')}</div>
+                                                        )}
+                                                        {!isLoading && !hasTopics && (
+                                                            <div className="text-sm text-text-tertiary py-1">{t('modal.topics.noSubchats')}</div>
+                                                        )}
+                                                        {!isLoading && hasTopics && (
+                                                            <>
+                                                                <div className="flex items-center justify-between mb-2 pb-2 border-b border-surface-3">
+                                                                    <div className="text-xs font-600 text-text-tertiary uppercase tracking-wider">
+                                                                        {t('modal.topics.heading')}
+                                                                    </div>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => selectAllTopics(ch.id)}
+                                                                        className="text-xs text-accent hover:underline"
+                                                                    >
+                                                                        {t('modal.topics.selectAll')}
+                                                                    </button>
+                                                                </div>
+                                                                <div className="space-y-1 max-h-60 overflow-y-auto custom-scrollbar">
+                                                                    {topics.map(topic => {
+                                                                        // allowAllTopics renders every topic visually checked
+                                                                        // (default = forward all). Once user unchecks one,
+                                                                        // we switch to a true whitelist.
+                                                                        const checked = allowAllTopics
+                                                                            ? true
+                                                                            : whitelist.includes(topic.id);
+                                                                        return (
+                                                                            <label
+                                                                                key={topic.id}
+                                                                                className="flex items-center gap-3 p-2 rounded-sm cursor-pointer hover:bg-surface-2 transition-colors"
+                                                                            >
+                                                                                <input
+                                                                                    type="checkbox"
+                                                                                    checked={checked}
+                                                                                    onChange={() => {
+                                                                                        // First interaction transitions from
+                                                                                        // "all topics" to a real whitelist
+                                                                                        // containing every topic except the
+                                                                                        // one being unchecked.
+                                                                                        if (allowAllTopics) {
+                                                                                            setSelectedTopics(prev => ({
+                                                                                                ...prev,
+                                                                                                [ch.id]: topics
+                                                                                                    .filter(t => t.id !== topic.id)
+                                                                                                    .map(t => t.id),
+                                                                                            }));
+                                                                                        } else {
+                                                                                            toggleTopic(ch.id, topic.id);
+                                                                                        }
+                                                                                    }}
+                                                                                    className="w-4 h-4 rounded-sm border-surface-3 text-accent focus:ring-accent focus:ring-offset-surface-1 bg-surface-2"
+                                                                                />
+                                                                                <div className="flex-1 min-w-0">
+                                                                                    <div className="text-sm text-text-primary truncate">
+                                                                                        {topic.title}
+                                                                                        {topic.id === 1 && (
+                                                                                            <span className="ms-2 text-xs text-text-tertiary">{t('modal.topics.general')}</span>
+                                                                                        )}
+                                                                                    </div>
+                                                                                </div>
+                                                                                {topic.closed && (
+                                                                                    <span className="text-xs text-text-tertiary">{t('modal.topics.closed')}</span>
+                                                                                )}
+                                                                            </label>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 {filteredSourceChannels.length === 0 && (
                                     <div className="text-center py-8 text-text-tertiary">
                                         {t('modal.noChannelsFound')}

@@ -157,3 +157,83 @@ def notify_payment(
         f"amount: {amount} {currency}\n"
         f"provider: {provider}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Error reporting — surface production errors to the admin chat.
+#
+# Two design constraints:
+#   1. Must never spam. A single failing dependency (e.g. Coinbase 503) can
+#      fire dozens of identical errors per minute. We dedup by category +
+#      summary key with a sliding cooldown window.
+#   2. Must never raise. If the alert itself blows up, swallow it — we are
+#      already in someone's exception handler.
+# ---------------------------------------------------------------------------
+
+# Per-key cooldown in seconds. Tuned so transient blips dedupe but a
+# slow-burn outage still pings every few minutes.
+_ERROR_COOLDOWN_SECONDS = 300
+
+# In-memory map of error_key -> last-sent unix timestamp. Survives only
+# the process lifetime, which is fine — process restart counts as a new
+# blast radius worth notifying about.
+_recent_error_sends: dict[str, float] = {}
+
+# Hard cap on the detail string we forward. Telegram messages are limited
+# to ~4096 chars; we leave headroom for headers and code formatting.
+_MAX_DETAIL_LEN = 1500
+
+
+def notify_error(
+    category: str,
+    summary: str,
+    detail: Optional[str] = None,
+    user_phone: Optional[str] = None,
+) -> None:
+    """Fire-and-forget error alert to the admin chat.
+
+    Args:
+        category: short bucket name, used for dedup. Examples: "coinbase",
+            "stripe", "tbank", "telethon-session", "worker-crash".
+        summary: one-line description. Used as part of the dedup key, so
+            keep it stable across identical errors (e.g. "503 from
+            commerce.coinbase.com" — not "503 at 12:34:56").
+        detail: optional verbose context (stack trace, response body).
+            Truncated to _MAX_DETAIL_LEN.
+        user_phone: optional, included as anonymized uid if present.
+    """
+    if not _enabled():
+        return
+
+    import time
+
+    key = f"{category}::{summary}"[:200]
+    now = time.time()
+    last = _recent_error_sends.get(key, 0.0)
+    if now - last < _ERROR_COOLDOWN_SECONDS:
+        # Same error fired recently — suppress to avoid blast.
+        logger.debug("notify_error suppressed (cooldown): %s", key)
+        return
+    _recent_error_sends[key] = now
+
+    lines = [
+        "⚠️ Error",
+        f"category: {category}",
+        f"summary: {summary}",
+        f"t: {_timestamp()}",
+    ]
+    if user_phone:
+        lines.append(f"uid: {uid_from_phone(user_phone)}")
+    if detail:
+        truncated = detail[:_MAX_DETAIL_LEN]
+        if len(detail) > _MAX_DETAIL_LEN:
+            truncated += f"\n…[truncated {len(detail) - _MAX_DETAIL_LEN} chars]"
+        lines.append("detail:")
+        lines.append(truncated)
+
+    text = "\n".join(lines)
+    try:
+        send_admin_notification(text)
+    except Exception as exc:  # noqa: BLE001
+        # Already in someone's except — never raise from a notifier.
+        logger.warning("notify_error itself failed: %s", exc)

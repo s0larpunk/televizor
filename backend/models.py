@@ -57,6 +57,10 @@ class FeedConfig(BaseModel):
     delay_enabled: bool = True
     filters: Optional[FilterConfig] = None
     source_filters: Dict[int, FilterConfig] = {}
+    # Per-source forum-topic whitelist. Empty list (or missing key) means
+    # all topics. Non-empty list means only forward messages from those
+    # topic IDs. Non-forum channels ignore this field.
+    source_topics: Dict[int, List[int]] = {}
     error: Optional[str] = None
 
 class CreateFeedRequest(BaseModel):
@@ -84,6 +88,7 @@ class CreateFeedRequest(BaseModel):
         return v
     filters: Optional[FilterConfig] = None
     source_filters: Optional[Dict[int, FilterConfig]] = None
+    source_topics: Optional[Dict[int, List[int]]] = None
 
 class UpdateFeedRequest(BaseModel):
     name: Optional[str] = None
@@ -93,6 +98,7 @@ class UpdateFeedRequest(BaseModel):
     delay_enabled: Optional[bool] = None
     filters: Optional[FilterConfig] = None
     source_filters: Optional[Dict[int, FilterConfig]] = None
+    source_topics: Optional[Dict[int, List[int]]] = None
 
 # Subscription Models
 class SubscriptionTier(str):

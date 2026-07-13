@@ -17,6 +17,7 @@ from sql_models import Feed
 from database import SessionLocal
 from redis_client import RateLimiter
 import notify_helper
+import admin_notifier
 import config
 
 logging.basicConfig(
@@ -123,6 +124,10 @@ class FeedWorker:
                                 for k, v in sorted((f.source_filters or {}).items())
                             }
                         ),
+                        "source_topics": {
+                            str(k): sorted(v)
+                            for k, v in sorted((getattr(f, "source_topics", None) or {}).items())
+                        },
                     }
                     for f in feeds
                 ],
@@ -154,6 +159,29 @@ class FeedWorker:
                 await self._setup_user_handlers(user_id, feeds, sub_status)
                 self.user_config_hashes[user_id] = current_hash
     
+    @staticmethod
+    def _extract_topic_id(message) -> Optional[int]:
+        """Return the forum-topic id of a message, or None if not in a forum.
+
+        Telethon's MessageReplyHeader carries:
+          - forum_topic: bool, set on every post inside a forum supergroup
+          - reply_to_top_id: id of the topic root (present for replies inside
+            a topic — the "deeper" thread case)
+          - reply_to_msg_id: target message id; for a top-level post inside a
+            topic this is the topic id itself.
+
+        General topic in any forum has id=1 (Telegram convention).
+        """
+        reply_to = getattr(message, "reply_to", None)
+        if reply_to is None:
+            return None
+        if not getattr(reply_to, "forum_topic", False):
+            return None
+        return (
+            getattr(reply_to, "reply_to_top_id", None)
+            or getattr(reply_to, "reply_to_msg_id", None)
+        )
+
     def _check_filters(self, message, filters) -> bool:
         """Check if message passes filters. Returns True if allowed."""
         if not filters:
@@ -382,9 +410,24 @@ class FeedWorker:
                     # Check if this is part of an album
                     grouped_id = event.message.grouped_id
                     
+                    # Extract forum-topic id once per event (None for non-forum channels).
+                    topic_id = self._extract_topic_id(event.message)
+
                     # Filter feeds first
                     valid_feeds = []
                     for feed in relevant_feeds:
+                        # 0. Topic whitelist (subchat selection). Available to
+                        # all tiers — selecting topics doesn't gate on premium
+                        # because it's a routing primitive, not a content
+                        # filter. Empty/missing list = no filter.
+                        allowed_topics = (
+                            feed.source_topics.get(source_channel_id)
+                            if getattr(feed, "source_topics", None) else None
+                        )
+                        if allowed_topics:
+                            if topic_id is None or topic_id not in allowed_topics:
+                                continue
+
                         # 1. Check Source Filters & Limits
                         source_filter = feed.source_filters.get(source_channel_id) if feed.source_filters else None
                         if source_filter:
@@ -403,7 +446,7 @@ class FeedWorker:
                                 continue
                             if not self._check_rate_limit(user_id, f"feed_{feed.id}", feed.filters):
                                 continue
-                        
+
                         valid_feeds.append(feed)
                     
                     if not valid_feeds:
@@ -477,6 +520,12 @@ class FeedWorker:
             
         except (SessionRevokedError, AuthKeyError) as e:
             logger.error(f"Session revoked for user {redact_phone(user_id)}: {e}")
+            admin_notifier.notify_error(
+                category="telethon-session",
+                summary="session revoked",
+                detail=f"{type(e).__name__}: {e}",
+                user_phone=user_id,
+            )
             # Stop processing for this user
             if user_id in self.active_handlers:
                 self.active_handlers[user_id].clear()
@@ -536,9 +585,11 @@ class FeedWorker:
                         logger.error(f"Failed to fetch entity {destination_channel_id}: {fetch_err}")
                         raise fetch_err
 
-            # Verify identity
+            # Verify identity. Log only the numeric Telegram ID to avoid
+            # leaking usernames/first names into operator logs — that's
+            # PII that does not belong in a forwarding trace.
             me = await client.get_me()
-            logger.info(f"Forwarding as user: {me.id} ({me.username or me.first_name})")
+            logger.info(f"Forwarding as Telegram ID: {me.id}")
 
             await client.forward_messages(
                 entity=destination_entity,

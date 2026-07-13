@@ -37,6 +37,11 @@ class Feed(Base):
     delay_enabled = Column(Boolean, default=True)
     filters = Column(JSON, nullable=True)
     source_filters = Column(JSON, nullable=True)
+    # Per-source topic whitelist for forum supergroups.
+    # Shape: {channel_id_str: [topic_id, topic_id, ...]}
+    # Missing key or empty list = forward all messages from that source
+    # (back-compat with feeds created before forum-topic support).
+    source_topics = Column(JSON, nullable=True)
     error = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 

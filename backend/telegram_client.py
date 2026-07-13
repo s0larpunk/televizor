@@ -203,6 +203,164 @@ class TelegramManager:
             logger.error(f"Error fetching photo for {channel_id}: {e}")
             return None
 
+    async def get_channel_topics(self, channel_id: int) -> List[Dict[str, any]]:
+        """List forum topics (subchats) inside a supergroup.
+
+        Returns an empty list if the channel is not a forum supergroup.
+        Telegram only exposes topics on supergroups with the forum flag
+        enabled (admin must turn on Topics in group settings). The
+        'General' topic is included with id=1.
+
+        Resolution strategy:
+          1. Try get_entity with the raw id (matches what get_channels
+             returns to the frontend).
+          2. If that fails, try the marked -100<id> form, which is what
+             Telethon stores internally for channels.
+          3. If both fail, refresh the dialog list and retry — handy
+             after a fresh StringSession login when the entity cache is
+             still cold.
+        """
+        if not await self.is_authenticated():
+            raise Exception("Not authenticated")
+
+        # GetForumTopicsRequest moved between Telethon namespaces across
+        # versions. In the build currently deployed (1.43.2-style) it lives
+        # under `telethon.tl.functions.messages`; older builds keep it under
+        # `telethon.tl.functions.channels`. Try both, log clearly if the
+        # symbol is missing entirely so we degrade to "no subchats" instead
+        # of throwing 500.
+        GetForumTopicsRequest = None
+        try:
+            from telethon.tl.functions.messages import (  # type: ignore
+                GetForumTopicsRequest,
+            )
+        except ImportError:
+            try:
+                from telethon.tl.functions.channels import (  # type: ignore
+                    GetForumTopicsRequest,
+                )
+            except ImportError:
+                logger.error(
+                    "GetForumTopicsRequest is not available in the installed "
+                    "Telethon version under either telethon.tl.functions.messages "
+                    "or telethon.tl.functions.channels. Forum-topic listing "
+                    "disabled until Telethon is upgraded."
+                )
+                return []
+
+        from telethon.tl.types import (
+            Channel as TLChannel,
+            ForumTopic,
+            ForumTopicDeleted,
+        )
+        from telethon.errors import ChannelInvalidError, ChannelPrivateError
+
+        # 1) Resolve the entity. Try both id forms, then fall back to a
+        # full dialog refresh. Logged at info level so we can see exactly
+        # which channels users hit topic-issues on.
+        entity = None
+        candidates = [channel_id]
+        if isinstance(channel_id, int) and channel_id > 0:
+            candidates.append(int(f"-100{channel_id}"))
+        for candidate in candidates:
+            try:
+                entity = await self.client.get_entity(candidate)
+                logger.info(
+                    "get_channel_topics: resolved channel %s via candidate %s -> %s (megagroup=%s, forum=%s, broadcast=%s)",
+                    channel_id, candidate, type(entity).__name__,
+                    getattr(entity, "megagroup", None),
+                    getattr(entity, "forum", None),
+                    getattr(entity, "broadcast", None),
+                )
+                break
+            except (ValueError, ChannelInvalidError, ChannelPrivateError) as e:
+                logger.debug("Resolve attempt failed for %s: %s", candidate, e)
+                continue
+            except Exception as e:
+                logger.warning("Unexpected resolve error for %s: %s", candidate, e)
+                continue
+
+        if entity is None:
+            try:
+                await self.client.get_dialogs(limit=None)
+                entity = await self.client.get_entity(channel_id)
+            except Exception as e:
+                logger.warning(
+                    "get_channel_topics: could not resolve channel %s after dialog refresh: %s",
+                    channel_id, e,
+                )
+                return []
+
+        # 2) Forum guard. Topics only exist on supergroup Channels with
+        # the forum flag set. Bail cleanly otherwise.
+        if not isinstance(entity, TLChannel):
+            logger.info(
+                "get_channel_topics: %s is %s, not a Channel; no topics.",
+                channel_id, type(entity).__name__,
+            )
+            return []
+        if not getattr(entity, "forum", False):
+            logger.info(
+                "get_channel_topics: channel %s is not a forum (forum flag is False). "
+                "Admin must enable Topics in group settings.",
+                channel_id,
+            )
+            return []
+
+        # 3) Pull topics. Construct the request with whichever parameter
+        # name this Telethon build uses. Older builds (channels namespace)
+        # call it `channel: InputChannel`; the messages-namespace variant
+        # uses `peer: InputPeer`. Probe with introspection so we work
+        # across both without pinning a specific Telethon line.
+        try:
+            input_entity = await self.client.get_input_entity(entity)
+            import inspect
+            sig_params = set(inspect.signature(GetForumTopicsRequest.__init__).parameters)
+            kwargs = {
+                "offset_date": None,
+                "offset_id": 0,
+                "offset_topic": 0,
+                "limit": 100,
+            }
+            if "peer" in sig_params:
+                kwargs["peer"] = input_entity
+            elif "channel" in sig_params:
+                kwargs["channel"] = input_entity
+            else:
+                logger.error(
+                    "GetForumTopicsRequest signature unrecognized: %s",
+                    sig_params,
+                )
+                return []
+            result = await self.client(GetForumTopicsRequest(**kwargs))
+        except Exception as e:
+            logger.warning(
+                "GetForumTopicsRequest failed for channel %s: %s",
+                channel_id, e,
+            )
+            return []
+
+        topics: List[Dict[str, any]] = []
+        for t in getattr(result, "topics", []):
+            if isinstance(t, ForumTopicDeleted):
+                continue
+            if not isinstance(t, ForumTopic):
+                continue
+            topics.append({
+                "id": t.id,
+                "title": t.title,
+                "icon_color": getattr(t, "icon_color", None),
+                "icon_emoji_id": getattr(t, "icon_emoji_id", None),
+                "closed": bool(getattr(t, "closed", False)),
+                "hidden": bool(getattr(t, "hidden", False)),
+                "pinned": bool(getattr(t, "pinned", False)),
+            })
+        logger.info(
+            "get_channel_topics: returning %d topics for channel %s",
+            len(topics), channel_id,
+        )
+        return topics
+
     async def get_dialog_filters(self) -> List[Dict[str, any]]:
         """Get list of dialog filters (folders)."""
         if not await self.is_authenticated():

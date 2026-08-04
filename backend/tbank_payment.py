@@ -6,7 +6,11 @@ Handles payment processing using T-Bank Acquiring API for Russian ruble payments
 
 import logging
 import hashlib
+import os
+import tempfile
+from pathlib import Path
 import httpx
+import certifi
 from typing import Dict, Any, Optional
 from datetime import datetime
 
@@ -14,6 +18,42 @@ import config
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+def _build_tbank_ca_bundle():
+    """
+    T-Bank's *.tinkoff.ru certs are issued by the Russian Trusted Root / Sub CAs
+    (Ministry of Digital Development), which are not in Mozilla's trust store
+    shipped with certifi. Concatenate certifi's bundle with those two roots and
+    return a filesystem path suitable for httpx's `verify=` parameter.
+
+    Built once at module import. Falls back to certifi default (True) on any
+    failure so other integrations are never affected.
+    """
+    try:
+        certs_dir = Path(__file__).resolve().parent / "certs"
+        extra_certs = [
+            certs_dir / "russian_trusted_root_ca.pem",
+            certs_dir / "russian_trusted_sub_ca.pem",
+        ]
+        for c in extra_certs:
+            if not c.is_file():
+                raise FileNotFoundError(c)
+
+        fd, bundle_path = tempfile.mkstemp(prefix="tbank_ca_", suffix=".pem")
+        with os.fdopen(fd, "wb") as out:
+            out.write(Path(certifi.where()).read_bytes())
+            for cert in extra_certs:
+                out.write(b"\n")
+                out.write(cert.read_bytes())
+        logger.info(f"T-Bank CA bundle built at {bundle_path}")
+        return bundle_path
+    except Exception as e:
+        logger.error(f"Failed to build T-Bank CA bundle, falling back to certifi default: {e}")
+        return True
+
+
+_TBANK_CA_BUNDLE = _build_tbank_ca_bundle()
 
 
 class TBankPaymentService:
@@ -131,7 +171,7 @@ class TBankPaymentService:
         params["Token"] = self.generate_token(params)
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(verify=_TBANK_CA_BUNDLE) as client:
                 headers = {
                     "User-Agent": "Televizor/1.0",
                     "Content-Type": "application/json"
@@ -189,7 +229,7 @@ class TBankPaymentService:
         params["Token"] = self.generate_token(params)
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(verify=_TBANK_CA_BUNDLE) as client:
                 response = await client.post(url, json=params)
                 # Log the raw response for debugging
                 logger.info(f"T-Bank GetState response: {response.text}")

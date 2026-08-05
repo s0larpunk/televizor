@@ -2148,6 +2148,7 @@ async def create_tbank_payment(request: Request):
             description=f"Televizor Premium Subscription ({duration_months} months)" if duration_months > 1 else "Televizor Premium Subscription",
             success_url=f"{base_url}/payment/tbank/success?OrderId={order_id}",
             fail_url=f"{base_url}/payment/tbank/failure",
+            notification_url=f"{base_url}/api/payment/tbank-webhook",
             customer_email=f"{phone}@televizor.app",
             metadata={"phone": phone, "payload": payload, "duration_months": duration_months}
         )

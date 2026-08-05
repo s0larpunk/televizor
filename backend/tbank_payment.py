@@ -112,6 +112,7 @@ class TBankPaymentService:
         description: str,
         success_url: str,
         fail_url: str,
+        notification_url: Optional[str] = None,
         customer_email: Optional[str] = None,
         metadata: Optional[Dict[str, str]] = None
     ) -> Dict[str, Any]:
@@ -148,6 +149,11 @@ class TBankPaymentService:
             params["SuccessURL"] = success_url
         if fail_url:
             params["FailURL"] = fail_url
+        # Server-to-server callback for payment status updates.
+        # Without this, T-Bank falls back to the URL in the Merchant Console;
+        # if that is empty, no webhook ever fires and subscriptions never activate.
+        if notification_url:
+            params["NotificationURL"] = notification_url
         
         # Add CustomerKey if email provided
         if customer_email:

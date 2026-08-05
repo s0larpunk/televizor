@@ -304,31 +304,42 @@ class FeedWorker:
             # We try the raw positive ID first (matches what the frontend
             # stores) and fall back to the marked -100<id> form, which is
             # what Telethon uses internally for channels.
-            for source_id in source_to_feeds.keys():
-                resolved = False
-                for candidate in (source_id, int(f"-100{source_id}") if source_id > 0 else source_id):
+            # Collect unique destinations too — same hydration reasoning as
+            # sources: with an empty entity cache, forward_messages against
+            # an unresolved destination raises "invalid Peer" mid-forward
+            # and the fallback path in _forward_message doesn't always
+            # recover (especially for private groups or when the id shape
+            # is ambiguous between user / channel).
+            destination_ids = {feed.destination_channel_id for feed in feeds}
+
+            async def _hydrate(entity_id, label):
+                for candidate in (entity_id, int(f"-100{entity_id}") if entity_id > 0 else entity_id):
                     try:
                         await client.get_input_entity(candidate)
-                        resolved = True
-                        break
+                        return True
                     except (ValueError, ChannelInvalidError, ChannelPrivateError):
                         continue
                     except Exception as e:
                         logger.debug(f"Resolve attempt failed for {candidate}: {e}")
                         continue
-                if not resolved:
-                    # Last-ditch effort: refresh the dialog list, which
-                    # populates the cache with every chat the user is in.
-                    try:
-                        await client.get_dialogs(limit=None)
-                        await client.get_input_entity(source_id)
-                        resolved = True
-                    except Exception as e:
-                        logger.warning(
-                            f"Could not resolve source channel {source_id} "
-                            f"for user {redact_phone(user_id)}: {e}. "
-                            f"User likely is not a member."
-                        )
+                # Last-ditch: refresh dialogs and try the raw id one more time.
+                try:
+                    await client.get_dialogs(limit=None)
+                    await client.get_input_entity(entity_id)
+                    return True
+                except Exception as e:
+                    logger.warning(
+                        f"Could not resolve {label} {entity_id} "
+                        f"for user {redact_phone(user_id)}: {e}. "
+                        f"User likely is not a member."
+                    )
+                    return False
+
+            for source_id in source_to_feeds.keys():
+                await _hydrate(source_id, "source channel")
+
+            for dest_id in destination_ids:
+                await _hydrate(dest_id, "destination channel")
 
             # Replay any updates that arrived while disconnected. Without
             # this, messages sent between reconnects are silently lost.

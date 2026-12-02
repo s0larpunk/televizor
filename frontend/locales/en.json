@@ -185,7 +185,7 @@
       "noFolders": "No folders found."
     },
     "smartDelay": {
-      "title": "Enable Smart Delay (10s)",
+      "title": "Enable Smart Delay (15s)",
       "description": "Adds a short delay to allow unread counts to update properly. Disable for instant forwarding (unread counts may not work)."
     },
     "topics": {
@@ -412,7 +412,9 @@
     "legal": "Legal",
     "businessDetails": "Business Details",
     "russia": "Russian Federation:",
-    "france": "France:"
+    "france": "France:",
+    "guide": "How to merge Telegram channels into one feed",
+    "faq": "FAQ"
   },
   "privacy": {
     "title": "Privacy Policy",

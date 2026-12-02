@@ -23,7 +23,7 @@ Televizor is designed for news aggregation, crypto and finance monitoring, acade
 - Session-based authentication only; no passwords are stored by the service
 - Built on Telethon, an open-source Python library that connects to Telegram via the MTProto protocol
 - No third-party analytics or tracking of message data
-- Full source code is publicly auditable on GitHub
+- Full source code is publicly auditable on GitHub; self-hostable with Docker Compose
 
 ## Technical Details
 
@@ -33,6 +33,20 @@ Televizor is designed for news aggregation, crypto and finance monitoring, acade
 - Caching and task queue: Redis
 - Telegram integration: Telethon (MTProto)
 - License: GPL-3
+
+## Pricing
+
+- Free: 1 feed, no filters
+- Premium Basic: €2/month (₽200 or 150 Telegram Stars), unlimited feeds
+- Premium Advanced: €3/month (₽300 or 250 Telegram Stars), unlimited feeds plus keyword/media filters and rate limits
+- A year costs the price of 10 months; the first feed starts a free 3-day Premium trial
+- Self-hosting with Docker Compose is free
+
+## Guides
+
+- How to merge Telegram channels into one feed: 6 ways compared (Telegram's News tab, folders, Junction Bot, Aggregaat, RSSHub/RSS-Bridge, self-hosted scripts, Televizor): https://televizor.click/en/guides/merge-telegram-channels
+- Russian version: https://televizor.click/ru/guides/merge-telegram-channels
+- FAQ: https://televizor.click/en/faq (Russian: https://televizor.click/ru/faq)
 
 ## Links
 

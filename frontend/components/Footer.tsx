@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useLocale } from '@/contexts/LocaleContext';
 
 export default function Footer() {
-    const { t } = useLocale();
+    const { t, locale } = useLocale();
+    // The guide and FAQ exist in English and Russian only.
+    const guideLang = locale === 'ru' ? 'ru' : 'en';
 
     return (
         <footer className="py-12 mt-4 border-t border-surface-3 bg-surface-0 text-text-secondary text-sm">
@@ -28,6 +30,18 @@ export default function Footer() {
                                 {t('footer.openSource')}
                             </a>
                         </div>
+                        <ul className="mt-4 space-y-2">
+                            <li>
+                                <Link href={`/${guideLang}/guides/merge-telegram-channels`} className="hover:text-text-primary transition-colors">
+                                    {t('footer.guide')}
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href={`/${guideLang}/faq`} className="hover:text-text-primary transition-colors">
+                                    {t('footer.faq')}
+                                </Link>
+                            </li>
+                        </ul>
                     </div>
 
                     {/* Legal Links */}

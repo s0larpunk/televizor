@@ -185,7 +185,7 @@
       "noFolders": "Nenhuma pasta encontrada."
     },
     "smartDelay": {
-      "title": "Ativar Atraso Inteligente (10s)",
+      "title": "Ativar Atraso Inteligente (15s)",
       "description": "Adiciona um pequeno atraso para permitir que as contagens de não lidas sejam atualizadas corretamente. Desative para encaminhamento instantâneo (contagens de não lidas podem não funcionar)."
     },
     "topics": {
@@ -412,7 +412,9 @@
     "businessDetails": "Detalhes do Negócio",
     "russia": "Federação Russa:",
     "france": "França:",
-    "openSource": "Open Source & Secure 🛡️"
+    "openSource": "Open Source & Secure 🛡️",
+    "guide": "How to merge Telegram channels (English)",
+    "faq": "FAQ (English)"
   },
   "privacy": {
     "title": "Política de Privacidade",

@@ -51,7 +51,7 @@ LAUNCH_PLAYBOOK.pdf
 *_test.xml
 
 # Internal docs and marketing content
-content/
+/content/
 backend/PAYMENT_SETUP.md
 backend/clean_sessions.sh
 backend/migrate_privacy.py

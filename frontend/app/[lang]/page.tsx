@@ -431,9 +431,9 @@ export default function LandingPage() {
                   {t('landing.hero.goToDashboard')} &rarr;
                 </a>
               ) : (
-                <button onClick={scrollToLogin} className="text-accent hover:text-accent-hover transition-colors font-500 text-sm">
-                  {t('landing.pricing.cta') || 'Log in to explore plans'} &rarr;
-                </button>
+                <a href={`/${locale}/subscription`} className="text-accent hover:text-accent-hover transition-colors font-500 text-sm">
+                  {t('landing.pricing.cta')} &rarr;
+                </a>
               )}
             </div>
           </div>

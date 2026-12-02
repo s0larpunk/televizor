@@ -382,6 +382,15 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
         logger.error(f"Error sending code: {e}")
         raise HTTPException(status_code=400, detail=str(e))
 
+def _adopt_account_after_number_change(phone: str, telegram_id: int) -> None:
+    """Accounts are keyed by phone hash, but users can change their Telegram number.
+    If this Telegram account already has a Televizor account under another number,
+    move it to the current one instead of letting login create an empty account."""
+    old_phone = user_manager.get_phone_by_telegram_id(telegram_id)
+    if old_phone and old_phone != phone:
+        user_manager.rekey_user(old_phone, phone)
+
+
 @app.post("/api/auth/verify-code")
 @limiter.limit("5/minute")
 async def verify_code(request: Request, body: models.VerifyCodeRequest, response: Response):
@@ -437,6 +446,8 @@ async def verify_code(request: Request, body: models.VerifyCodeRequest, response
             telegram_id = me.id
             logger.info(f"Authenticated as Telegram ID: {telegram_id}")
 
+            _adopt_account_after_number_change(phone, telegram_id)
+
             # Ensure the User row exists BEFORE writing anything that
             # foreign-keys to users.phone. update_telegram_id silently
             # no-ops when the user is missing, and save_session below
@@ -477,6 +488,7 @@ async def verify_code(request: Request, body: models.VerifyCodeRequest, response
                 user_manager.save_session(phone, session_string, instance_id=config.INSTANCE_ID)
                 # phone here is hashed. Correct.
                 logger.info(f"Session string saved for user (hash): {redact_phone(phone)} (instance: {config.INSTANCE_ID})")
+                user_manager.set_feeds_paused(phone, False)
                 
         except Exception as e:
             logger.error(f"Error migrating to Telegram ID: {e}")
@@ -570,16 +582,28 @@ async def verify_password(
         manager = get_telegram_manager(user_identifier, session_string)
         await manager.verify_password(body.password)
 
+        me = await manager.client.get_me()
+        _adopt_account_after_number_change(phone, me.id)
+
         # Ensure the User row exists before save_session. user_sessions
         # has a FK to users.phone; without this guard the INSERT below
         # fails with user_sessions_user_phone_fkey violations.
         user_manager.get_subscription_status(phone)
+        user_manager.update_telegram_id(phone, me.id)
+
+        # Register under the Telegram ID like verify_code does, so the worker
+        # reuses this client instead of opening a second one on the same session.
+        from telegram_client import _active_clients
+        _active_clients.pop(manager.user_id, None)
+        manager.user_id = str(me.id)
+        _active_clients[str(me.id)] = manager
 
         # After successful verification, save the session string
         session_string = await manager.get_session_string()
         if session_string:
             user_manager.save_session(phone, session_string, instance_id=config.INSTANCE_ID)
             logger.info(f"Session string saved for user (hash): {redact_phone(phone)} (instance: {config.INSTANCE_ID})")
+            user_manager.set_feeds_paused(phone, False)
         
         update_web_session(session_id, authenticated=True)
         
@@ -633,23 +657,36 @@ async def auth_status(session_id: Optional[str] = Cookie(None)):
 
 @app.post("/api/auth/logout")
 async def logout(
+    request: Request,
     response: Response,
     session_id: Optional[str] = Cookie(None)
 ):
-    """Logout and clear session."""
+    """Log out of this browser; feeds keep running.
+    With {"disconnect": true}, also end the Telegram session, which stops all feeds."""
+    try:
+        disconnect = bool((await request.json()).get("disconnect"))
+    except Exception:
+        disconnect = False
+
     if session_id:
         session = get_web_session(session_id)
         if session:
             phone = session.phone
             delete_web_session(session_id)
-            
-            # Delete user's Telegram session from database
-            user_manager.delete_session(phone, instance_id=config.INSTANCE_ID)
-            # Cleanup the telegram client
-            await cleanup_client(phone)
-        
+
+            if disconnect:
+                session_string = user_manager.get_session(phone, instance_id=config.INSTANCE_ID)
+                manager = get_telegram_manager(session.user_identifier or phone, session_string)
+                try:
+                    await manager.log_out()
+                except Exception as e:
+                    logger.warning(f"Telegram log_out failed for {redact_phone(phone)}: {e}")
+                user_manager.delete_session(phone, instance_id=config.INSTANCE_ID)
+                user_manager.set_feeds_paused(phone, True)
+                await cleanup_client(manager.user_id)
+
         response.delete_cookie("session_id")
-    
+
     return {"success": True, "message": "Logged out successfully"}
 
 # ==================== CHANNEL ENDPOINTS ====================
@@ -661,6 +698,7 @@ async def handle_revoked_session(session_id: str, phone: str):
     logger.warning(f"Session revoked for {redact_phone(phone)}. Cleaning up.")
     delete_web_session(session_id)
     user_manager.delete_session(phone, instance_id=config.INSTANCE_ID)
+    user_manager.set_feeds_paused(phone, True)
     await cleanup_client(phone)
 
 @app.get("/api/channels/list")
@@ -896,9 +934,22 @@ async def create_feed(
         created_feed = feed_config_manager.create_feed(phone, new_feed, tier=sub_status.tier)
         logger.debug(f"create_feed: Created feed {created_feed.id} for phone={redact_phone(phone)}, active={created_feed.active}")
 
+        # The free trial starts with the first feed, so it's spent on a working feed
+        # rather than on an empty dashboard.
+        trial_started = False
+        if sub_status.tier == SubscriptionTier.FREE:
+            user = user_manager.get_user_by_phone(phone)
+            if user and not user.trial_start_date:
+                try:
+                    user_manager.start_trial(phone)
+                    trial_started = True
+                except Exception as e:
+                    logger.warning(f"Could not start trial for {redact_phone(phone)}: {e}")
+
         return {
             "success": True,
-            "feed": created_feed.model_dump()
+            "feed": created_feed.model_dump(),
+            "trial_started": trial_started,
         }
     except HTTPException:
         raise
@@ -1198,18 +1249,6 @@ async def activate_trial(request: Request):
         return user_manager.get_subscription_status(phone)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
-
-@app.post("/api/subscription/upgrade")
-async def upgrade_subscription(request: Request):
-    """Upgrade current user to Premium."""
-    session_id = request.cookies.get("session_id")
-    session = get_web_session(session_id) if session_id else None
-    if not session or not session.authenticated:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    
-    phone = session.phone
-    user_manager.upgrade_to_premium(phone, payment_method="manual")
-    return {"status": "success", "tier": "premium"}
 
 @app.get("/api/referral")
 async def get_referral_info(request: Request):

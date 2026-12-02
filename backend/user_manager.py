@@ -4,7 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from database import SessionLocal
-from sql_models import User
+from sql_models import User, Feed, UserSession
 from models import SubscriptionStatus, SubscriptionTier
 import random
 import string
@@ -47,7 +47,7 @@ class UserManager:
                     user = db.query(User).filter(User.phone == phone).first()
                     is_new_user = False
             else:
-                logger.info(f"Found existing user {phone} in DB. Tier: {user.tier}, Expiry: {user.expiry_date}")
+                logger.debug(f"Found existing user {phone} in DB. Tier: {user.tier}, Expiry: {user.expiry_date}")
 
             is_expired = False
             trial_available = user.trial_start_date is None
@@ -98,8 +98,8 @@ class UserManager:
         finally:
             db.close()
 
-    def update_telegram_id(self, phone: str, telegram_id: int):
-        """Update the Telegram ID for a user."""
+    def update_telegram_id(self, phone: str, telegram_id: int) -> bool:
+        """Update the Telegram ID for a user. Returns True if it was stored."""
         db = self.get_db()
         try:
             user = db.query(User).filter(User.phone == phone).first()
@@ -107,9 +107,90 @@ class UserManager:
                 user.telegram_id = telegram_id
                 db.commit()
                 logger.info(f"Updated Telegram ID for {phone} to {telegram_id}")
+                return True
+            return False
         except Exception as e:
             logger.error(f"Error updating Telegram ID: {e}")
             db.rollback()
+            return False
+        finally:
+            db.close()
+
+    SESSION_PAUSED = "ERR_SESSION_EXPIRED"
+
+    def set_feeds_paused(self, phone: str, paused: bool) -> int:
+        """Mark (or clear) a user's feeds as paused because their Telegram session is gone.
+        Feeds stay active and keep their settings; logging in again resumes them.
+        Returns how many feeds changed."""
+        db = self.get_db()
+        try:
+            q = db.query(Feed).filter(Feed.user_id == phone)
+            if paused:
+                # Only running feeds; keep the error of a feed that is already off (e.g. deleted destination).
+                q = q.filter(Feed.active == True, (Feed.error.is_(None)) | (Feed.error != self.SESSION_PAUSED))
+                n = q.update({Feed.error: self.SESSION_PAUSED}, synchronize_session=False)
+            else:
+                q = q.filter(Feed.error == self.SESSION_PAUSED)
+                n = q.update({Feed.error: None}, synchronize_session=False)
+            db.commit()
+            if n:
+                notify_change(f"feeds_paused:{phone}:{paused}")
+            return n
+        except Exception as e:
+            logger.error(f"Error updating paused state for {phone[:8]}: {e}")
+            db.rollback()
+            return 0
+        finally:
+            db.close()
+
+    def rekey_user(self, old_phone: str, new_phone: str) -> bool:
+        """
+        Move an account to a new phone hash after the user changed their Telegram
+        number. Feeds, tier and referrals follow; the old Telegram session is
+        dropped because the login that triggers this saves a fresh one.
+        An empty account already created under the new number is replaced.
+        """
+        db = self.get_db()
+        try:
+            old = db.query(User).filter(User.phone == old_phone).with_for_update().first()
+            if not old:
+                return False
+
+            existing = db.query(User).filter(User.phone == new_phone).first()
+            if existing:
+                if db.query(Feed).filter(Feed.user_id == new_phone).count():
+                    logger.warning(
+                        f"Not moving account {old_phone[:8]} to {new_phone[:8]}: "
+                        f"both have feeds, needs a manual merge"
+                    )
+                    return False
+                db.query(UserSession).filter(UserSession.user_phone == new_phone).delete(synchronize_session=False)
+                db.query(User).filter(User.referred_by == new_phone).update({User.referred_by: None}, synchronize_session=False)
+                db.delete(existing)
+                db.flush()
+
+            data = {c.name: getattr(old, c.name) for c in User.__table__.columns}
+            data["phone"] = new_phone
+            # Free the unique columns before the copy takes them over.
+            old.referral_code = None
+            old.telegram_id = None
+            db.flush()
+            db.add(User(**data))
+            db.flush()
+
+            db.query(Feed).filter(Feed.user_id == old_phone).update({Feed.user_id: new_phone}, synchronize_session=False)
+            db.query(UserSession).filter(UserSession.user_phone == old_phone).delete(synchronize_session=False)
+            db.query(User).filter(User.referred_by == old_phone).update({User.referred_by: new_phone}, synchronize_session=False)
+            db.query(AuditLog).filter(AuditLog.user_phone == old_phone).update({AuditLog.user_phone: new_phone}, synchronize_session=False)
+            db.delete(old)
+            db.add(AuditLog(user_phone=new_phone, action="phone_changed", details={"from": old_phone[:8]}))
+            db.commit()
+            logger.info(f"Moved account {old_phone[:8]} to new phone {new_phone[:8]} (Telegram number change)")
+            return True
+        except Exception as e:
+            logger.error(f"Error moving account {old_phone[:8]} to {new_phone[:8]}: {e}")
+            db.rollback()
+            return False
         finally:
             db.close()
 

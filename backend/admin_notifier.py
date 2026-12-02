@@ -25,9 +25,24 @@ _TELEGRAM_API_TIMEOUT = 5.0  # seconds
 
 
 def uid_from_phone(phone: Optional[str]) -> str:
-    """Stable anonymous identifier derived from phone. First 8 hex chars of SHA-256."""
+    """
+    Short, stable, greppable identifier for a user.
+
+    Every call site passes User.phone, which is ALREADY the SHA-256 hex of
+    the raw phone (see user_manager.hash_phone). Hashing again here produced
+    an id that could not be correlated with anything in the DB — the whole
+    point of showing an id in the admin channel is to be able to look the
+    user up. Take the first 8 chars of the hash we already have.
+
+    The empty-string fallback keeps notifications from double-hashing an
+    accidental raw phone (still less useful than a real hash but at least
+    it is 8 hex chars).
+    """
     if not phone:
         return "unknown"
+    if len(phone) == 64 and all(c in "0123456789abcdef" for c in phone.lower()):
+        return phone[:8]
+    # Fallback for the rare caller passing a raw phone (should not happen).
     return hashlib.sha256(phone.encode("utf-8")).hexdigest()[:8]
 
 
@@ -237,3 +252,28 @@ def notify_error(
     except Exception as exc:  # noqa: BLE001
         # Already in someone's except — never raise from a notifier.
         logger.warning("notify_error itself failed: %s", exc)
+
+
+_FEEDS_PAUSED_TEXT = (
+    "Televizor: ваши ленты на паузе — Telegram завершил сеанс Televizor. "
+    "Войдите снова, все ленты сохранены: https://televizor.click/ru#login\n\n"
+    "Televizor: your feeds are paused because Telegram ended Televizor's session. "
+    "Log in again, your feeds are saved: https://televizor.click/en#login"
+)
+
+
+async def notify_user_feeds_paused(telegram_id: int) -> None:
+    """Tell a user, via the Televizor bot, that their feeds stopped. Off unless
+    USER_NOTICES_ENABLED is set. Only reaches users who have started the bot;
+    Telegram rejects the rest, which is fine. Swallows all errors."""
+    if not getattr(config, "USER_NOTICES_ENABLED", False) or not config.TELEGRAM_BOT_TOKEN or not telegram_id:
+        return
+    url = f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}/sendMessage"
+    payload = {"chat_id": telegram_id, "text": _FEEDS_PAUSED_TEXT, "disable_web_page_preview": True}
+    try:
+        async with httpx.AsyncClient(timeout=_TELEGRAM_API_TIMEOUT) as client:
+            r = await client.post(url, json=payload)
+            if r.status_code != 200:
+                logger.info(f"Feeds-paused notice not delivered: HTTP {r.status_code}")
+    except Exception as e:
+        logger.info(f"Feeds-paused notice failed: {e}")

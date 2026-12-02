@@ -48,6 +48,20 @@ class FilterConfig(BaseModel):
     max_messages_per_hour: Optional[int] = None
     max_messages_per_day: Optional[int] = None
 
+# Ceiling for a single feed's source list. Well below Telegram's ~500
+# per-account subscription cap, high enough that even heavy curators don't
+# hit it in normal use.
+MAX_SOURCE_CHANNELS_PER_FEED = 250
+
+
+def _validate_source_channel_ids(v: List[int]) -> List[int]:
+    if len(v) == 0:
+        raise ValueError('At least one source channel required')
+    if len(v) > MAX_SOURCE_CHANNELS_PER_FEED:
+        raise ValueError(f'Maximum {MAX_SOURCE_CHANNELS_PER_FEED} source channels allowed')
+    return v
+
+
 class FeedConfig(BaseModel):
     id: Optional[str] = None
     name: str
@@ -81,11 +95,7 @@ class CreateFeedRequest(BaseModel):
     @field_validator('source_channel_ids')
     @classmethod
     def validate_source_channels(cls, v: List[int]) -> List[int]:
-        if len(v) == 0:
-            raise ValueError('At least one source channel required')
-        if len(v) > 50:
-            raise ValueError('Maximum 50 source channels allowed')
-        return v
+        return _validate_source_channel_ids(v)
     filters: Optional[FilterConfig] = None
     source_filters: Optional[Dict[int, FilterConfig]] = None
     source_topics: Optional[Dict[int, List[int]]] = None
@@ -99,6 +109,13 @@ class UpdateFeedRequest(BaseModel):
     filters: Optional[FilterConfig] = None
     source_filters: Optional[Dict[int, FilterConfig]] = None
     source_topics: Optional[Dict[int, List[int]]] = None
+
+    @field_validator('source_channel_ids')
+    @classmethod
+    def validate_source_channels(cls, v: Optional[List[int]]) -> Optional[List[int]]:
+        if v is None:
+            return v
+        return _validate_source_channel_ids(v)
 
 # Subscription Models
 class SubscriptionTier(str):

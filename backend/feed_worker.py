@@ -8,8 +8,8 @@ from typing import Dict, Set, List, Optional
 from datetime import datetime, timedelta
 from telethon import TelegramClient, events, functions, types, utils
 from telethon.tl.types import PeerChannel, PeerUser, PeerChat, MessageEntityTextUrl, MessageEntityUrl
-from telethon.errors import SessionRevokedError, AuthKeyError, ChannelPrivateError, ChannelInvalidError
-from telegram_client import get_telegram_manager
+from telethon.errors import SessionRevokedError, AuthKeyError, ChannelPrivateError, ChannelInvalidError, PeerIdInvalidError
+from telegram_client import get_telegram_manager, _active_clients
 from feed_manager import FeedConfigManager
 from user_manager import UserManager
 from models import SubscriptionTier
@@ -40,6 +40,7 @@ class FeedWorker:
         self.feed_config_manager = feed_config_manager
         self.user_manager = UserManager()
         self.active_handlers: Dict[str, Set] = {}  # user_id -> set of handler references
+        self.user_clients: Dict[str, TelegramClient] = {}  # user_id -> client the handlers are attached to
         self.user_config_hashes: Dict[str, str] = {} # user_id -> config hash
         self.running = False
         self._change_event: Optional[asyncio.Event] = None
@@ -149,6 +150,13 @@ class FeedWorker:
                 feeds_by_user[user_id] = []
             feeds_by_user[user_id].append(feed)
 
+        # Users whose feeds are all paused have no working session; leave them alone
+        # until a new login clears the flag (the teardown below drops their handlers).
+        feeds_by_user = {
+            u: fs for u, fs in feeds_by_user.items()
+            if not all(getattr(f, "error", None) == UserManager.SESSION_PAUSED for f in fs)
+        }
+
         # Set up handlers for each user
         for user_id, feeds in feeds_by_user.items():
             sub_status = self.user_manager.get_subscription_status(user_id)
@@ -158,7 +166,18 @@ class FeedWorker:
                 logger.info(f"Config changed for user {redact_phone(user_id)}, refreshing handlers")
                 await self._setup_user_handlers(user_id, feeds, sub_status)
                 self.user_config_hashes[user_id] = current_hash
-    
+
+        # Handlers capture the feed list at setup, so users whose last feed was
+        # deactivated, deleted or moved to another account must be torn down here.
+        for user_id in list(self.active_handlers):
+            if user_id not in feeds_by_user:
+                logger.info(f"No active feeds for user {redact_phone(user_id)}, removing handlers")
+                client = self.user_clients.pop(user_id, None)
+                for handler in self.active_handlers.pop(user_id):
+                    if client:
+                        client.remove_event_handler(handler)
+                self.user_config_hashes.pop(user_id, None)
+
     @staticmethod
     def _extract_topic_id(message) -> Optional[int]:
         """Return the forum-topic id of a message, or None if not in a forum.
@@ -234,13 +253,21 @@ class FeedWorker:
         except Exception as e:
             logger.error(f"Error in album flush timer: {e}")
 
+    async def _pause_user(self, user_id: str, sub_status, reason: str):
+        """The user's Telegram session is gone: mark their feeds paused so the dashboard
+        says so, tell them once via the bot, and stop retrying until they log in again."""
+        paused = self.user_manager.set_feeds_paused(user_id, True)
+        if paused:
+            logger.warning(f"Paused {paused} feed(s) for user {redact_phone(user_id)}: {reason}")
+            await admin_notifier.notify_user_feeds_paused(sub_status.telegram_id)
+
     async def _setup_user_handlers(self, user_id: str, feeds: list, sub_status):
         """Set up message handlers for a user's feeds."""
         try:
             # Get the client for this user
             session_string = self.user_manager.get_session(user_id, instance_id=config.INSTANCE_ID)
             if not session_string:
-                logger.warning(f"No session found for user {redact_phone(user_id)}, skipping")
+                await self._pause_user(user_id, sub_status, "no stored session")
                 return
 
             # Resolve correct manager ID (prefer Telegram ID if available to match main.py)
@@ -250,14 +277,27 @@ class FeedWorker:
             
             # Check if authenticated
             if not await manager.is_authenticated():
-                logger.warning(f"User {redact_phone(user_id)} not authenticated, skipping")
+                await self._pause_user(user_id, sub_status, "session no longer authorized")
                 return
             
             client = await manager.initialize()
             
             if not client.is_connected():
                 await client.connect()
-            
+
+            # Login never recorded the Telegram ID for many users (2FA path); it is
+            # what lets a login on a changed phone number find the existing account.
+            if not sub_status.telegram_id:
+                me = await client.get_me()
+                if self.user_manager.update_telegram_id(user_id, me.id):
+                    # This client is now looked up by Telegram ID (here and in main.py).
+                    # Re-register it so no second client opens on the same session.
+                    _active_clients.pop(manager_id, None)
+                    manager.user_id = str(me.id)
+                    _active_clients[str(me.id)] = manager
+
+            self.user_clients[user_id] = client
+
             # Remove ALL existing handlers
             try:
                 for callback, event in client.list_event_handlers():
@@ -541,6 +581,7 @@ class FeedWorker:
             if user_id in self.active_handlers:
                 self.active_handlers[user_id].clear()
                 del self.active_handlers[user_id]
+            await self._pause_user(user_id, sub_status, "session revoked")
             # We could cleanup client here, but let's leave it to the main app or next retry
             # Actually, if we don't cleanup, it might keep trying with bad session?
             # But `_setup_user_handlers` is called when config changes.
@@ -602,13 +643,39 @@ class FeedWorker:
             me = await client.get_me()
             logger.info(f"Forwarding as Telegram ID: {me.id}")
 
-            await client.forward_messages(
-                entity=destination_entity,
-                messages=message_id,
-                from_peer=source_peer if source_peer else source_chat_id,
-                schedule=schedule_date
-            )
-            
+            try:
+                await client.forward_messages(
+                    entity=destination_entity,
+                    messages=message_id,
+                    from_peer=source_peer if source_peer else source_chat_id,
+                    schedule=schedule_date
+                )
+            except PeerIdInvalidError:
+                # A basic group upgraded to a supergroup keeps its old id in our DB,
+                # and Telegram rejects it. Follow migrated_to once and persist the new id.
+                if not isinstance(destination_entity, types.InputPeerChat):
+                    raise
+                chat = await client.get_entity(destination_entity)
+                migrated_to = getattr(chat, 'migrated_to', None)
+                if not isinstance(migrated_to, types.InputChannel):
+                    raise
+                new_id = migrated_to.channel_id
+                logger.info(f"Destination {destination_channel_id} was upgraded to supergroup {new_id}; updating feeds {feed_ids}")
+                if feed_ids:
+                    with SessionLocal() as db:
+                        db.query(Feed).filter(
+                            Feed.id.in_(feed_ids),
+                            Feed.destination_channel_id == destination_channel_id
+                        ).update({"destination_channel_id": new_id}, synchronize_session=False)
+                        db.commit()
+                destination_entity = types.InputPeerChannel(new_id, migrated_to.access_hash)
+                await client.forward_messages(
+                    entity=destination_entity,
+                    messages=message_id,
+                    from_peer=source_peer if source_peer else source_chat_id,
+                    schedule=schedule_date
+                )
+
             msg_desc = f"messages {message_id}" if isinstance(message_id, list) else f"message {message_id}"
             
             if schedule_date:
@@ -632,6 +699,21 @@ class FeedWorker:
                             {"error": "ERR_DESTINATION_DELETED", "active": False},
                             synchronize_session=False
                         )
+                        db.commit()
+                except Exception as db_err:
+                    logger.error(f"Failed to update feed error status: {db_err}")
+
+        except PeerIdInvalidError as e:
+            # Destination resolves but Telegram refuses it (left the group, group gone, etc.).
+            # Feed stays active; re-picking the destination in the dashboard clears the error.
+            logger.error(f"Destination {destination_channel_id} rejected by Telegram: {e}")
+            if feed_ids:
+                try:
+                    with SessionLocal() as db:
+                        db.query(Feed).filter(
+                            Feed.id.in_(feed_ids),
+                            Feed.destination_channel_id == destination_channel_id
+                        ).update({"error": "ERR_DESTINATION_UNREACHABLE"}, synchronize_session=False)
                         db.commit()
                 except Exception as db_err:
                     logger.error(f"Failed to update feed error status: {db_err}")

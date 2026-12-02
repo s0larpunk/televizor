@@ -184,6 +184,10 @@ class FeedConfigManager:
                     else:
                         setattr(feed, key, value)
 
+            # Destination errors are tied to the old destination; a new pick starts clean.
+            if updates.get('destination_channel_id') is not None:
+                feed.error = None
+
             db.commit()
             db.refresh(feed)
             result = self._to_pydantic(feed)

@@ -31,6 +31,12 @@ export default function Navigation({ subscription }: { subscription?: { tier: st
         router.push(`/${locale}#login`);
     };
 
+    const handleDisconnect = async () => {
+        if (!window.confirm(t('nav.disconnectConfirm'))) return;
+        await api.logout(true);
+        router.push(`/${locale}#login`);
+    };
+
     // Close menus when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -203,9 +209,15 @@ export default function Navigation({ subscription }: { subscription?: { tier: st
                                             </button>
                                             <button
                                                 onClick={handleLogout}
-                                                className="w-full text-start px-3 py-2 text-sm text-danger hover:bg-surface-2 rounded-sm transition-colors"
+                                                className="w-full text-start px-3 py-2 text-sm text-text-secondary hover:bg-surface-2 rounded-sm transition-colors"
                                             >
                                                 {t('nav.logout')}
+                                            </button>
+                                            <button
+                                                onClick={handleDisconnect}
+                                                className="w-full text-start px-3 py-2 text-sm text-danger hover:bg-surface-2 rounded-sm transition-colors"
+                                            >
+                                                {t('nav.disconnect')}
                                             </button>
                                         </div>
                                     </div>
@@ -291,6 +303,15 @@ export default function Navigation({ subscription }: { subscription?: { tier: st
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
                                 {t('nav.logout')}
+                            </button>
+                            <button
+                                onClick={handleDisconnect}
+                                className="w-full text-start px-4 py-3 rounded-md hover:bg-danger/10 text-danger transition-colors font-500 flex items-center gap-3"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728" />
+                                </svg>
+                                {t('nav.disconnect')}
                             </button>
                         </div>
                         <div className="border-t border-surface-3 pt-6 mt-6 mb-8">

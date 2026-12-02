@@ -71,3 +71,5 @@ ADMIN_PHONE_HASH = os.getenv("ADMIN_PHONE_HASH")
 # https://api.telegram.org/bot<TOKEN>/getUpdates.
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "")
 ADMIN_NOTIFICATIONS_ENABLED = os.getenv("ADMIN_NOTIFICATIONS_ENABLED", "false").lower() == "true"
+# Bot messages to users (e.g. "your feeds are paused"). Off until explicitly enabled.
+USER_NOTICES_ENABLED = os.getenv("USER_NOTICES_ENABLED", "false").lower() == "true"

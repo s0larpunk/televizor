@@ -9,7 +9,9 @@
     "premium": "Premium",
     "free": "Free",
     "language": "Language",
-    "account": "Account"
+    "account": "Account",
+    "disconnect": "Disconnect Telegram",
+    "disconnectConfirm": "Disconnect Telegram? This ends Televizor's Telegram session and stops all your feeds until you log in again. Your feeds and settings are kept."
   },
   "auth": {
     "signIn": "Sign In",
@@ -32,7 +34,26 @@
     "verifyCode": "Verify Code",
     "includeCountryCode": "Include country code (e.g., +1 for US)",
     "referralApplied": "Referral code applied!",
-    "referralBonus": "You will get 7 days of Premium Advanced."
+    "referralBonus": "You will get 7 days of Premium Advanced.",
+    "codeInApp": "The code arrives in your Telegram app, in the chat “Telegram” with the blue checkmark — not by SMS.",
+    "beforeLogin": {
+      "title": "Before you log in",
+      "session": "Logging in creates a Telegram session, like adding a new device. Televizor uses it only to read the channels you pick and forward their new posts into your feed channel.",
+      "stored": "We store that session encrypted (the key is on the same server), a hash of your phone number, and your feed settings. Never message contents, never your password.",
+      "stop": "To stop it, end the “Televizor” session in Telegram → Settings → Devices, or press “Disconnect Telegram” in your dashboard. Forwarding stops immediately.",
+      "cautious": "Cautious? Try it with a second Telegram account first, or run Televizor on your own server.",
+      "selfHostLink": "Self-hosting guide"
+    },
+    "passwordNote": "Your cloud password goes straight to Telegram and is never stored.",
+    "noCode": {
+      "title": "Didn't get a code?",
+      "body": "Check the “Telegram” chat on every device where you're logged in with this number. Make sure the number matches your Telegram account, with the country code."
+    },
+    "paused": {
+      "title": "Your feeds are paused",
+      "body": "Telegram ended Televizor's session. Log in again — your feeds and settings are saved and will resume.",
+      "button": "Log in again"
+    }
   },
   "dashboard": {
     "title": "Your Feeds",
@@ -52,16 +73,24 @@
       "subscriptionExpired": "Subscription Expired",
       "expiredMessage": "Your trial has ended. Only 1 feed without filters is allowed on the Free plan. Upgrade to Premium to unlock unlimited feeds and advanced filters.",
       "upgradeToPremium": "Upgrade to Premium",
-      "ERR_DESTINATION_DELETED": "Destination channel deleted"
+      "ERR_DESTINATION_DELETED": "Destination channel deleted",
+      "ERR_DESTINATION_UNREACHABLE": "Telegram won't accept posts to this destination. Edit the feed and pick the destination again, or choose a channel.",
+      "ERR_SESSION_EXPIRED": "Paused: Telegram ended Televizor's session. Log in again to resume this feed."
     },
     "trial": {
       "active": "Premium Trial Active",
       "message": "Enjoying Premium features? Your trial expires on",
-      "upgradeNow": "Upgrade now"
+      "upgradeNow": "Upgrade now",
+      "started": "Your 3-day Premium trial has started."
     },
     "empty": {
-      "title": "No feeds yet",
-      "message": "Create your first feed to start aggregating channels into a single stream."
+      "title": "Your first feed takes a minute",
+      "message": "Create your first feed to start aggregating channels into a single stream.",
+      "step1": "Pick the channels you want to read together.",
+      "step2": "Choose where to send them — Televizor can create a private channel for you.",
+      "step3": "New posts arrive in that channel in Telegram, in order.",
+      "trialNote": "Your 3 days of Premium start when you save your first feed. No card.",
+      "button": "Create my feed"
     },
     "feed": {
       "active": "Active",
@@ -175,8 +204,8 @@
   },
   "subscription": {
     "meta": {
-      "title": "Subscription Plans - Televizor",
-      "description": "Choose the perfect plan for your Telegram feed aggregation needs. Free trial available."
+      "title": "Pricing: Free, €2 and €3 Plans",
+      "description": "Free plan with one feed. Premium Basic €2/month for unlimited feeds; Premium Advanced €3/month adds filters and rate limits. Card, rubles, Telegram Stars or crypto. 3-day free trial."
     },
     "title": "Subscription Plans",
     "choosePlan": "Choose Your Plan",
@@ -261,12 +290,13 @@
     },
     "billingPeriod": "Billing Period:",
     "oneMonth": "1 Month",
-    "newExpiry": "New Expiry Date:"
+    "newExpiry": "New Expiry Date:",
+    "loginToSubscribe": "Log in to subscribe"
   },
   "howto": {
     "meta": {
-      "title": "How to Use - Televizor",
-      "description": "Learn how to aggregate your Telegram channels into custom feeds with Televizor."
+      "title": "How to Merge Telegram Channels into One Feed",
+      "description": "Step by step: pick your Telegram channels, choose a destination channel, and Televizor forwards every new post there in order. Filters, rate limits, free plan."
     },
     "title": "How to Use Televizor",
     "gettingStarted": {
@@ -340,7 +370,7 @@
   },
   "contact": {
     "meta": {
-      "title": "Contact Us - Televizor",
+      "title": "Contact Us",
       "description": "Get in touch with the Televizor team for support or business inquiries."
     },
     "title": "Contact Us",
@@ -423,6 +453,9 @@
       "title": "7. Contact Details",
       "text": "If you have any questions about this privacy policy or our privacy practices, please contact us at:",
       "email": "Email: televizor.click@proton.me"
+    },
+    "meta": {
+      "description": "Televizor forwards messages in real time and never stores their content. What data we keep to run your feeds, and why."
     }
   },
   "terms": {
@@ -467,11 +500,14 @@
       "title": "6. Contact Information",
       "text": "For any questions regarding these Terms or the Public Offer, please contact us at:",
       "email": "Email: televizor.click@proton.me"
+    },
+    "meta": {
+      "description": "Terms of service and public offer for Televizor, the Telegram feed aggregator."
     }
   },
   "landing": {
     "meta": {
-      "title": "Televizor — Open Source Telegram Feed Aggregator",
+      "title": "Televizor — Merge Telegram Channels into One Feed",
       "description": "Aggregate your Telegram channels into a single feed. Open source, privacy-first, self-hostable. Free tier available."
     },
     "openSource": {
@@ -480,30 +516,30 @@
       "button": "View Source Code"
     },
     "trust": {
-      "title": "We Don't Want Your Data",
-      "subtitle": "We built this for ourselves. We're paranoid too.",
+      "title": "Four things we refuse to do",
+      "subtitle": "Privacy claims should be verifiable, not marketing copy. Here's what our architecture actually enforces.",
       "items": {
         "noStorage": {
-          "title": "We Forget Everything",
-          "desc": "Messages are forwarded in real-time and instantly discarded. No logs. No storage. No record it ever happened."
+          "title": "No message storage",
+          "desc": "Real-time forwarding, nothing persisted. Verify it in the source code."
         },
         "openSource": {
-          "title": "100% Open Source",
-          "desc": "Every line of code is public on GitHub. Audit it, fork it, self-host it. No black boxes."
+          "title": "Nothing hidden",
+          "desc": "Every line is public on GitHub under GPLv3. Audit our claims, fork the code, or self-host the whole stack."
         },
         "sessionOnly": {
-          "title": "Session-Based Auth",
-          "desc": "We use Telegram's own MTProto protocol via Telethon. Your phone number authenticates directly with Telegram, not with us."
+          "title": "No password stored",
+          "desc": "You log in with the code Telegram sends to your Telegram app, like on any new device. If you use two-step verification, your password goes straight to Telegram and is never saved."
         },
         "selfHost": {
-          "title": "Self-Host Option",
-          "desc": "Don't trust anyone? Run Televizor on your own server. The entire stack is open source and documented."
+          "title": "We don't ask channel owners for access",
+          "desc": "MTProto reads channels you already follow. No permission asks to channel owners, no Bot API workarounds."
         }
       }
     },
     "hero": {
-      "title": "Cut Through the Noise",
-      "subtitle": "Hundreds of Telegram channels. One feed. No algorithm. Open source and privacy-first.",
+      "title": "All your Telegram channels in one channel.",
+      "subtitle": "Televizor forwards new posts from the channels you pick into a private channel you own. In order, in real time. Nothing stored.",
       "getStarted": "Jump In — It's Free",
       "goToDashboard": "Go to Dashboard",
       "learnMore": "Learn More",
@@ -541,7 +577,7 @@
         "unified": "One timeline. Everything in order.",
         "filter": "Keyword filters to cut the garbage",
         "group": "Group channels by topic",
-        "readonly": "Read-only — nothing gets sent back",
+        "readonly": "Posts only into the feed channel you choose, nowhere else",
         "existing": "Works with your existing Telegram account"
       }
     },
@@ -581,7 +617,7 @@
       "advancedDesc": "Unlimited feeds + all filters & rate limiting.",
       "trial": "3-day free trial. No credit card.",
       "button": "See Plans",
-      "cta": "Log in to explore plans"
+      "cta": "See all plans"
     }
   },
   "referral": {

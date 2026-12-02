@@ -79,7 +79,10 @@ export class ApiClient {
         });
 
         if (response.status === 401) {
-            throw new Error('Unauthorized');
+            const body = await response.json().catch(() => ({}));
+            // Telegram ended the session: feeds are paused, not just the browser logged out.
+            const revoked = typeof body.detail === 'string' && body.detail.toLowerCase().includes('revoked');
+            throw new Error(revoked ? 'SessionRevoked' : 'Unauthorized');
         }
 
         if (!response.ok) {
@@ -119,8 +122,11 @@ export class ApiClient {
         return this.request('/api/auth/status');
     }
 
-    async logout() {
-        return this.request('/api/auth/logout', { method: 'POST' });
+    async logout(disconnect = false) {
+        return this.request('/api/auth/logout', {
+            method: 'POST',
+            body: JSON.stringify({ disconnect }),
+        });
     }
 
     // Channels

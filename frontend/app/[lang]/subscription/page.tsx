@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { ApiClient } from '@/lib/api';
 import Navigation from '@/components/Navigation';
+import Navbar from '@/components/Navbar';
 import LoginRequired from '@/components/LoginRequired';
 import Footer from '@/components/Footer';
 
@@ -42,6 +43,7 @@ export default function SubscriptionPage() {
     const [status, setStatus] = useState<any>(null);
     const [loading, setLoading] = useState(false);
     const [isUnauthorized, setIsUnauthorized] = useState(false);
+    const [sessionPaused, setSessionPaused] = useState(false);
     const [showStarsInfo, setShowStarsInfo] = useState(false);
     const yearlyPlansRef = useRef<HTMLDivElement>(null);
     const [selectedMonths, setSelectedMonths] = useState(1);
@@ -94,7 +96,8 @@ export default function SubscriptionPage() {
             setIsUnauthorized(false);
         } catch (err: any) {
             console.error('Failed to load subscription:', err);
-            if (err.message === 'Unauthorized') {
+            if (err.message === 'Unauthorized' || err.message === 'SessionRevoked') {
+                setSessionPaused(err.message === 'SessionRevoked');
                 setIsUnauthorized(true);
             }
         }
@@ -211,11 +214,21 @@ export default function SubscriptionPage() {
 
     const newExpiryDate = calculateNewExpiry(selectedMonths);
 
-    if (isUnauthorized) return <LoginRequired />;
-    if (!status) return <div className="p-8 text-center text-text-secondary">{t('common.loading')}</div>;
+    // Plans and prices render for everyone (and for search engines); only paying needs a login.
+    if (isUnauthorized && sessionPaused) return <LoginRequired paused />;
+
+    const LoginToSubscribe = () => isUnauthorized ? (
+        <a href="/#login" className="w-full bg-accent hover:bg-accent-hover text-surface-0 py-2 rounded-md transition-colors flex items-center justify-center font-500">
+            {t('subscription.loginToSubscribe')}
+        </a>
+    ) : (
+        <button disabled className="w-full bg-surface-2 text-text-tertiary py-2 rounded-md border border-surface-3">
+            {t('common.loading')}
+        </button>
+    );
 
     // Reusable payment button component
-    const PaymentButtons = ({ planPayload, priceEur, priceRub, priceStars }: { planPayload: string; priceEur: number; priceRub: number; priceStars: number }) => (
+    const PaymentButtons = ({ planPayload, priceEur, priceRub, priceStars }: { planPayload: string; priceEur: number; priceRub: number; priceStars: number }) => !status ? <LoginToSubscribe /> : (
         <div className="space-y-2">
             <button onClick={() => handlePayment('stripe', planPayload)} disabled={loading} className="w-full bg-accent hover:bg-accent-hover text-surface-0 py-2 rounded-md transition-colors flex items-center justify-center gap-2 font-500 disabled:opacity-50">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,7 +284,7 @@ export default function SubscriptionPage() {
     );
 
     // Reusable payment buttons for yearly plans
-    const YearlyPaymentButtons = ({ planPayload, priceEur, priceRub, priceStars }: { planPayload: string; priceEur: number; priceRub: number; priceStars: number }) => (
+    const YearlyPaymentButtons = ({ planPayload, priceEur, priceRub, priceStars }: { planPayload: string; priceEur: number; priceRub: number; priceStars: number }) => !status ? <LoginToSubscribe /> : (
         <div className="space-y-2">
             <button onClick={() => handlePayment('stripe', planPayload)} disabled={loading} className="w-full bg-accent hover:bg-accent-hover text-surface-0 py-2 rounded-md transition-colors flex items-center justify-center gap-2 font-500 disabled:opacity-50">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,7 +341,7 @@ export default function SubscriptionPage() {
 
     return (
         <div className="min-h-screen flex flex-col bg-surface-0 text-text-primary">
-            <Navigation subscription={status} />
+            {status ? <Navigation subscription={status} /> : <Navbar />}
 
             <main className="container mx-auto px-4 py-12 flex-grow max-w-[1400px]">
                 <div className="mb-12 mt-20 md:mt-0">
@@ -337,6 +350,7 @@ export default function SubscriptionPage() {
                 </div>
 
                 {/* Subscription Status Card */}
+                {status && (
                 <div className="bg-surface-1 border border-surface-3 rounded-md p-5 mb-12 max-w-3xl mx-auto">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="text-center md:text-start">
@@ -358,6 +372,7 @@ export default function SubscriptionPage() {
                         )}
                     </div>
                 </div>
+                )}
 
                 {/* Billing Period Selector */}
                 <div className="flex flex-col md:flex-row justify-center items-center gap-4 mb-8">
@@ -422,7 +437,7 @@ export default function SubscriptionPage() {
                             <li className="flex items-center gap-2 text-text-tertiary"><span>×</span> {t('subscription.plans.free.features.noFilters')}</li>
                         </ul>
                         <button disabled className="w-full bg-surface-2 text-text-tertiary py-2 rounded-md cursor-not-allowed border border-surface-3">
-                            {status.tier === 'free' ? 'Current Plan' : 'Free'}
+                            {status?.tier === 'free' ? 'Current Plan' : 'Free'}
                         </button>
                     </div>
 

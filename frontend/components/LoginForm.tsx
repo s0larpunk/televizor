@@ -21,6 +21,7 @@ export default function LoginForm() {
 
     // Persist referral code
     const [referralCode] = useState(searchParams.get('ref'));
+    const paused = searchParams.get('paused') === '1';
 
     const handleSendCode = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -106,6 +107,13 @@ export default function LoginForm() {
                     <span className="text-xs text-text-tertiary font-500 tracking-wider">{stepLabel} {stepCount}</span>
                 </div>
 
+                {paused && step === 'phone' && (
+                    <div className="mb-6 p-4 bg-warning/10 border border-warning/30 rounded-md">
+                        <p className="text-text-primary font-600 text-sm">{t('auth.paused.title')}</p>
+                        <p className="text-text-secondary text-xs mt-1 leading-relaxed">{t('auth.paused.body')}</p>
+                    </div>
+                )}
+
                 {referralCode && (
                     <div className="mb-6 p-4 bg-accent/10 border border-accent/20 rounded-md flex items-start gap-3">
                         <span className="text-accent text-sm font-700 mt-0.5">REF</span>
@@ -132,17 +140,25 @@ export default function LoginForm() {
                                 {t('auth.includeCountryCode')}
                             </p>
                             <p className="text-xs text-text-tertiary mt-1">
-                                The code will arrive in your <span className="text-text-secondary font-500">Telegram app</span>, not via SMS.
+                                {t('auth.codeInApp')}
                             </p>
                         </div>
 
                         <details className="mt-3 text-xs text-text-tertiary">
                             <summary className="cursor-pointer hover:text-text-secondary transition-colors font-500">
-                                Why do we need your phone number?
+                                {t('auth.beforeLogin.title')}
                             </summary>
-                            <p className="mt-2 leading-relaxed">
-                                Televizor authenticates directly with Telegram via their MTProto protocol. Your phone number is sent to Telegram — not to us. We receive a session token, never your password. You can revoke access anytime from Telegram Settings → Devices.
-                            </p>
+                            <ul className="mt-2 space-y-2 leading-relaxed list-disc ps-4">
+                                <li>{t('auth.beforeLogin.session')}</li>
+                                <li>{t('auth.beforeLogin.stored')}</li>
+                                <li>{t('auth.beforeLogin.stop')}</li>
+                                <li>
+                                    {t('auth.beforeLogin.cautious')}{' '}
+                                    <a href="https://github.com/s0larpunk/televizor" target="_blank" rel="noopener noreferrer" className="text-accent hover:text-accent-hover">
+                                        {t('auth.beforeLogin.selfHostLink')}
+                                    </a>
+                                </li>
+                            </ul>
                         </details>
 
                         {error && (
@@ -171,13 +187,23 @@ export default function LoginForm() {
                                 required
                                 autoFocus
                                 maxLength={5}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
                             />
                             <p className="text-xs text-text-tertiary mt-2">
                                 {codeType === 'sms' && t('auth.checkSms')}
                                 {codeType === 'call' && t('auth.checkCall')}
                                 {codeType === 'missed_call' && t('auth.checkMissedCall')}
-                                {(codeType === 'app' || !codeType) && t('auth.checkTelegram')}
+                                {(codeType === 'app' || !codeType) && t('auth.codeInApp')}
                             </p>
+                            {(codeType === 'app' || !codeType) && (
+                                <details className="mt-2 text-xs text-text-tertiary">
+                                    <summary className="cursor-pointer hover:text-text-secondary transition-colors font-500">
+                                        {t('auth.noCode.title')}
+                                    </summary>
+                                    <p className="mt-2 leading-relaxed">{t('auth.noCode.body')}</p>
+                                </details>
+                            )}
                         </div>
 
                         {error && (
@@ -216,6 +242,7 @@ export default function LoginForm() {
                                 required
                                 autoFocus
                             />
+                            <p className="text-xs text-text-tertiary mt-2">{t('auth.passwordNote')}</p>
                         </div>
 
                         {error && (

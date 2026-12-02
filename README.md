@@ -63,73 +63,54 @@ Yearly plans available at 20% discount. 3-day free trial, no card required.
 
 ## Self-Hosting
 
-### Prerequisites
+Runs on any machine with Docker and Docker Compose v2 (Linux server, macOS, Windows/WSL). Compose starts four containers: PostgreSQL, Redis, the FastAPI backend, and the Next.js frontend.
 
-- Python 3.8+
-- Node.js 18+
-- PostgreSQL
-- Redis
-- Telegram API credentials ([my.telegram.org](https://my.telegram.org))
-
-### 1. Get Telegram API Credentials
+### 1. Get Telegram API credentials
 
 1. Go to [my.telegram.org](https://my.telegram.org)
 2. Log in → "API development tools" → Create application
 3. Note your `api_id` and `api_hash`
 
-### 2. Environment Variables
-
-Create `.env` in `backend/`:
-
-```env
-TELEGRAM_API_ID=your_api_id
-TELEGRAM_API_HASH=your_api_hash
-TELEGRAM_BOT_TOKEN=your_bot_token
-
-# Database
-DATABASE_URL=postgresql://user:pass@localhost:5432/televizor
-
-# Redis
-REDIS_URL=redis://localhost:6379
-
-# Frontend URL (for CORS)
-FRONTEND_URL=http://localhost:3000
-
-# Payment providers (all optional)
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
-TBANK_TERMINAL_KEY=
-TBANK_PASSWORD=
-COINBASE_API_KEY=
-COINBASE_WEBHOOK_SECRET=
-
-# Admin notifications (use hash for privacy)
-# ADMIN_PHONE=+1234567890
-ADMIN_PHONE_HASH=  # python -c "import hashlib; print(hashlib.sha256(b'+1234567890').hexdigest())"
-
-# Session encryption (recommended)
-# SESSION_ENCRYPTION_KEY=  # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-```
-
-### 3. Backend
+### 2. Configure
 
 ```bash
-cd backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --host 127.0.0.1 --port 8000
+git clone https://github.com/s0larpunk/televizor.git
+cd televizor
+cp .env.selfhost.example .env
 ```
 
-### 4. Frontend
+Fill in the four required values in `.env`:
+
+| Variable | How to get it |
+|----------|---------------|
+| `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | Step 1 |
+| `SESSION_ENCRYPTION_KEY` | `docker run --rm python:3.11-slim sh -c "pip -q install cryptography && python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"` |
+| `POSTGRES_PASSWORD` | `openssl rand -hex 24` |
+
+Everything else (bot token, payment providers, admin notifications) is optional and documented in the file.
+
+### 3. Start
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up -d --build
 ```
 
-App at `http://localhost:3000`, API at `http://localhost:8000`.
+The first build takes a few minutes. Open [http://localhost:3000](http://localhost:3000) and log in with your Telegram account.
+
+```bash
+docker compose ps              # all four services should be "healthy"
+docker compose logs -f backend # follow backend logs
+docker compose down            # stop (data is kept in Docker volumes)
+docker compose down -v         # stop and delete all data
+```
+
+Updating: `git pull && docker compose up -d --build`.
+
+### Notes
+
+- Only the frontend is published (port 3000, change with `FRONTEND_PORT`). It proxies `/api/*` to the backend over the internal Docker network.
+- Running on a public domain: set `FRONTEND_URL=https://your.domain` and put a TLS reverse proxy (Caddy, nginx, Traefik) in front of port 3000. With a non-localhost `FRONTEND_URL` the backend sets `Secure` cookies, so plain HTTP login will not work. `FRONTEND_URL` is baked into the frontend build; rebuild after changing it.
+- Data lives in the `postgres-data`, `redis-data` and `backend-sessions` volumes. Back up Postgres with `docker compose exec postgres pg_dump -U televizor televizor > backup.sql`.
 
 ## Database Migrations
 
@@ -237,7 +218,6 @@ televizor/
 Contributions welcome. Areas where help is needed:
 
 - Additional locale translations (Hindi, Urdu, Arabic)
-- Docker Compose setup
 - Additional filter types
 - Test coverage
 

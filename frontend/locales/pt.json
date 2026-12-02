@@ -9,7 +9,9 @@
     "premium": "Premium",
     "free": "Grátis",
     "language": "Idioma",
-    "account": "Conta"
+    "account": "Conta",
+    "disconnect": "Desconectar Telegram",
+    "disconnectConfirm": "Desconectar o Telegram? Isso encerra a sessão do Televizor no Telegram e para todos os feeds até você entrar de novo. Feeds e configurações são mantidos."
   },
   "auth": {
     "signIn": "Entrar",
@@ -32,7 +34,26 @@
     "verifyCode": "Verificar Código",
     "includeCountryCode": "Inclua o código do país (ex: +55 para Brasil)",
     "referralApplied": "Código de referência aplicado!",
-    "referralBonus": "Você receberá 7 dias de Premium Advanced."
+    "referralBonus": "Você receberá 7 dias de Premium Advanced.",
+    "codeInApp": "O código chega no seu app do Telegram, no chat “Telegram” com o selo azul — não por SMS.",
+    "beforeLogin": {
+      "title": "Antes de entrar",
+      "session": "Entrar cria uma sessão do Telegram, como adicionar um novo dispositivo. O Televizor a usa apenas para ler os canais que você escolher e encaminhar os novos posts para o seu canal de feed.",
+      "stored": "Guardamos essa sessão criptografada (a chave fica no mesmo servidor), um hash do seu número de telefone e as configurações dos feeds. Nunca o conteúdo das mensagens, nunca a sua senha.",
+      "stop": "Para parar, encerre a sessão “Televizor” em Telegram → Configurações → Dispositivos, ou clique em “Desconectar Telegram” no painel. O encaminhamento para na hora.",
+      "cautious": "Desconfiado? Teste primeiro com uma segunda conta do Telegram ou rode o Televizor no seu próprio servidor.",
+      "selfHostLink": "Guia de auto-hospedagem"
+    },
+    "passwordNote": "Sua senha da nuvem vai direto para o Telegram e nunca é armazenada.",
+    "noCode": {
+      "title": "Não recebeu o código?",
+      "body": "Confira o chat “Telegram” em todos os dispositivos em que você está logado com este número. Verifique se é o número da sua conta do Telegram, com o código do país."
+    },
+    "paused": {
+      "title": "Seus feeds estão pausados",
+      "body": "O Telegram encerrou a sessão do Televizor. Entre de novo — seus feeds e configurações estão salvos e vão voltar a funcionar.",
+      "button": "Entrar de novo"
+    }
   },
   "dashboard": {
     "title": "Seus Feeds",
@@ -52,16 +73,24 @@
       "subscriptionExpired": "Assinatura Expirada",
       "expiredMessage": "Seu período de teste terminou. Apenas 1 feed sem filtros é permitido no plano Grátis. Atualize para o Premium para desbloquear feeds ilimitados e filtros avançados.",
       "upgradeToPremium": "Atualizar para Premium",
-      "ERR_DESTINATION_DELETED": "Canal de destino excluído"
+      "ERR_DESTINATION_DELETED": "Canal de destino excluído",
+      "ERR_DESTINATION_UNREACHABLE": "O Telegram não aceita encaminhar para este destino. Edite o feed e escolha o destino novamente, ou selecione um canal.",
+      "ERR_SESSION_EXPIRED": "Pausado: o Telegram encerrou a sessão do Televizor. Entre de novo para retomar este feed."
     },
     "trial": {
       "active": "Teste Premium Ativo",
       "message": "Aproveitando os recursos Premium? Seu teste expira em",
-      "upgradeNow": "Atualizar agora"
+      "upgradeNow": "Atualizar agora",
+      "started": "Seu teste de 3 dias do Premium começou."
     },
     "empty": {
-      "title": "Nenhum feed ainda",
-      "message": "Crie seu primeiro feed para começar a agregar canais em um único fluxo."
+      "title": "Seu primeiro feed leva um minuto",
+      "message": "Crie seu primeiro feed para começar a agregar canais em um único fluxo.",
+      "step1": "Escolha os canais que você quer ler juntos.",
+      "step2": "Escolha para onde enviá-los — o Televizor pode criar um canal privado para você.",
+      "step3": "Os novos posts chegam nesse canal no Telegram, em ordem.",
+      "trialNote": "Seus 3 dias de Premium começam quando você salvar o primeiro feed. Sem cartão.",
+      "button": "Criar meu feed"
     },
     "feed": {
       "active": "Ativo",
@@ -175,8 +204,8 @@
   },
   "subscription": {
     "meta": {
-      "title": "Planos de Assinatura - Televizor",
-      "description": "Escolha o plano perfeito para suas necessidades de agregação de feed do Telegram. Teste grátis disponível."
+      "title": "Preços: grátis, €2 e €3",
+      "description": "Plano grátis com um feed. Premium Basic por €2/mês com feeds ilimitados; Premium Advanced por €3/mês adiciona filtros e limites. Cartão, Telegram Stars ou cripto. 3 dias grátis."
     },
     "title": "Planos de Assinatura",
     "choosePlan": "Escolha Seu Plano",
@@ -261,12 +290,13 @@
     },
     "billingPeriod": "Período de Cobrança:",
     "oneMonth": "1 Mês",
-    "newExpiry": "Nova Data de Validade:"
+    "newExpiry": "Nova Data de Validade:",
+    "loginToSubscribe": "Entre para assinar"
   },
   "howto": {
     "meta": {
-      "title": "Como Usar - Televizor",
-      "description": "Aprenda como agregar seus canais do Telegram em feeds personalizados com o Televizor."
+      "title": "Como juntar canais do Telegram em um só feed",
+      "description": "Passo a passo: escolha seus canais do Telegram e um canal de destino, e o Televizor encaminha cada novo post para lá, em ordem. Filtros, limites, plano grátis."
     },
     "title": "Como Usar o Televizor",
     "gettingStarted": {
@@ -340,7 +370,7 @@
   },
   "contact": {
     "meta": {
-      "title": "Contate-nos - Televizor",
+      "title": "Contate-nos",
       "description": "Entre em contato com a equipe do Televizor para suporte ou consultas comerciais."
     },
     "title": "Contate-nos",
@@ -423,6 +453,9 @@
       "title": "7. Detalhes de Contato",
       "text": "Se você tiver alguma dúvida sobre esta política de privacidade ou nossas práticas de privacidade, entre em contato conosco em:",
       "email": "Email: televizor.click@proton.me"
+    },
+    "meta": {
+      "description": "O Televizor encaminha mensagens em tempo real e nunca armazena o conteúdo. Quais dados guardamos para manter seus feeds e por quê."
     }
   },
   "terms": {
@@ -467,11 +500,14 @@
       "title": "6. Informações de Contato",
       "text": "Para quaisquer dúvidas sobre estes Termos ou a Oferta Pública, entre em contato conosco em:",
       "email": "Email: televizor.click@proton.me"
+    },
+    "meta": {
+      "description": "Termos de serviço e oferta pública do Televizor, o agregador de feeds do Telegram."
     }
   },
   "landing": {
     "meta": {
-      "title": "Televizor — Agregador de Feed do Telegram de Código Aberto",
+      "title": "Televizor — Todos os canais do Telegram em um só feed",
       "description": "Agregue seus canais do Telegram em um único feed. Código aberto, privacidade em primeiro lugar, auto-hospedável."
     },
     "openSource": {
@@ -480,30 +516,30 @@
       "button": "Ver Código Fonte"
     },
     "trust": {
-      "title": "Privacidade por Design",
-      "subtitle": "Construímos o Televizor para nós mesmos primeiro. Levamos a privacidade tão a sério quanto você.",
+      "title": "Quatro coisas que nos recusamos a fazer",
+      "subtitle": "Promessas de privacidade deveriam ser verificáveis, não texto de marketing. Aqui está o que nossa arquitetura realmente garante.",
       "items": {
         "noStorage": {
-          "title": "Zero Armazenamento de Mensagens",
-          "desc": "Nunca armazenamos, registramos ou lemos suas mensagens. O Televizor as encaminha em tempo real e as esquece."
+          "title": "Sem armazenamento de mensagens",
+          "desc": "Encaminhamento em tempo real, nada é persistido. Verifique você mesmo no código-fonte."
         },
         "openSource": {
-          "title": "100% Código Aberto",
-          "desc": "Cada linha de código é pública no GitHub. Audite, faça fork, hospede você mesmo. Sem caixas-pretas."
+          "title": "Nada escondido",
+          "desc": "Cada linha é pública no GitHub sob GPLv3. Audite, faça fork ou hospede o stack inteiro por conta própria."
         },
         "sessionOnly": {
-          "title": "Autenticação por Sessão",
-          "desc": "Usamos o protocolo MTProto do Telegram via Telethon. Seu número de telefone se autentica diretamente com o Telegram, não conosco."
+          "title": "Senha nunca armazenada",
+          "desc": "Você entra com o código que o Telegram envia ao seu app do Telegram, como em qualquer novo dispositivo. Se usar verificação em duas etapas, a senha vai direto ao Telegram e nunca é salva."
         },
         "selfHost": {
-          "title": "Opção Self-Host",
-          "desc": "Não confia em ninguém? Execute o Televizor no seu próprio servidor. Todo o stack é código aberto e documentado."
+          "title": "Não pedimos acesso aos donos dos canais",
+          "desc": "MTProto lê os canais que você já segue. Sem precisar pedir permissão aos donos dos canais, sem gambiarras da Bot API."
         }
       }
     },
     "hero": {
-      "title": "Corte o Ruído",
-      "subtitle": "Centenas de canais do Telegram. Um feed. Sem algoritmo. Código aberto e privacidade em primeiro lugar.",
+      "title": "Todos os seus canais do Telegram em um só canal.",
+      "subtitle": "O Televizor encaminha os novos posts dos canais que você escolher para um canal privado seu. Em ordem, em tempo real. Nada armazenado.",
       "getStarted": "Entrar — É Grátis",
       "goToDashboard": "Ir para o Painel",
       "learnMore": "Saiba Mais",
@@ -541,7 +577,7 @@
         "unified": "Feed cronológico unificado",
         "filter": "Filtre ruídos e anúncios",
         "group": "Agrupe canais por tópico",
-        "readonly": "Modo somente leitura para segurança",
+        "readonly": "Publica apenas no canal de feed que você escolher, em nenhum outro lugar",
         "existing": "Funciona com sua conta existente"
       }
     },
@@ -576,7 +612,7 @@
       "advancedDesc": "Feeds ilimitados + todos os filtros e limitação de taxa.",
       "trial": "3 dias de teste grátis. Sem cartão de crédito.",
       "button": "Ver planos",
-      "cta": "Faça login para explorar os planos"
+      "cta": "Ver todos os planos"
     },
     "login": {
       "title": "Entre",

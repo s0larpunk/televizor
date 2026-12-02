@@ -7,6 +7,7 @@ import Navigation from '@/components/Navigation';
 import LoginRequired from '@/components/LoginRequired';
 import Footer from '@/components/Footer';
 import { useLocale } from '@/contexts/LocaleContext';
+import toast from 'react-hot-toast';
 
 export default function DashboardPage() {
     return (
@@ -33,6 +34,7 @@ function DashboardContent() {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showSuccessPopup, setShowSuccessPopup] = useState(false);
     const [isUnauthorized, setIsUnauthorized] = useState(false);
+    const [sessionPaused, setSessionPaused] = useState(false);
     const [showPremiumTooltip, setShowPremiumTooltip] = useState(false);
 
     const isPremium = ['premium', 'premium_basic', 'premium_advanced'].includes(subscription?.tier || '') || (subscription?.tier === 'trial' && !subscription.is_expired);
@@ -66,7 +68,8 @@ function DashboardContent() {
 
     const handleApiError = (err: any) => {
         console.error('API Error:', err);
-        if (err.message === 'Unauthorized') {
+        if (err.message === 'Unauthorized' || err.message === 'SessionRevoked') {
+            setSessionPaused(err.message === 'SessionRevoked');
             setIsUnauthorized(true);
         }
     };
@@ -198,7 +201,7 @@ function DashboardContent() {
     }
 
     if (isUnauthorized) {
-        return <LoginRequired />;
+        return <LoginRequired paused={sessionPaused} />;
     }
 
     return (
@@ -257,7 +260,7 @@ function DashboardContent() {
                 )}
 
                 {/* Trial Offer */}
-                {subscription?.tier === 'free' && subscription.trial_available && (
+                {subscription?.tier === 'free' && subscription.trial_available && feeds.length > 0 && (
                     <div className="bg-accent rounded-md p-6 mb-8 text-surface-0 animate-fade-in">
                         <h2 className="font-[family-name:var(--font-display)] text-xl font-700 mb-3">{t('subscription.trial.title')}</h2>
                         <p className="mb-5 text-sm opacity-90">
@@ -285,6 +288,7 @@ function DashboardContent() {
                     </div>
                 )}
                 {/* Stats */}
+                {feeds.length > 0 && (
                 <div className="grid grid-cols-3 gap-4 mb-10">
                     <div className="p-5 bg-surface-1 border border-surface-3 rounded-md">
                         <div className="text-xs text-text-tertiary mb-1 font-500 uppercase tracking-wider">{t('dashboard.stats.totalFeeds')}</div>
@@ -301,6 +305,7 @@ function DashboardContent() {
                         <div className="font-[family-name:var(--font-display)] text-3xl font-700 text-text-primary">{channels.length}</div>
                     </div>
                 </div>
+                )}
 
                 {/* Referral Card */}
                 {referralInfo && (
@@ -391,14 +396,21 @@ function DashboardContent() {
                             <svg className="w-8 h-8 text-text-tertiary mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                             </svg>
-                            <h3 className="font-[family-name:var(--font-display)] text-lg font-600 mb-2 text-text-primary">{t('dashboard.empty.title')}</h3>
-                            <p className="text-text-secondary text-sm mb-6 max-w-sm mx-auto">{t('dashboard.empty.message')}</p>
+                            <h3 className="font-[family-name:var(--font-display)] text-lg font-600 mb-4 text-text-primary">{t('dashboard.empty.title')}</h3>
+                            <ol className="text-text-secondary text-sm mb-6 max-w-sm mx-auto text-start list-decimal ps-5 space-y-1.5">
+                                <li>{t('dashboard.empty.step1')}</li>
+                                <li>{t('dashboard.empty.step2')}</li>
+                                <li>{t('dashboard.empty.step3')}</li>
+                            </ol>
                             <button onClick={() => {
                                 setEditingFeed(undefined);
                                 setShowCreateModal(true);
                             }} className="btn btn-primary">
-                                {t('dashboard.buttons.createFeed')}
+                                {t('dashboard.empty.button')}
                             </button>
+                            {subscription?.tier === 'free' && subscription.trial_available && (
+                                <p className="text-text-tertiary text-xs mt-4">{t('dashboard.empty.trialNote')}</p>
+                            )}
                         </div>
                     ) : (
                         feeds.map(feed => (
@@ -988,7 +1000,7 @@ function CreateFeedModal({
                     source_topics: finalSourceTopics,
                 });
             } else {
-                await api.createFeed(
+                const created = await api.createFeed(
                     feedName,
                     selectedSources,
                     selectedDest!,
@@ -997,6 +1009,7 @@ function CreateFeedModal({
                     finalSourceFilters,
                     finalSourceTopics,
                 );
+                if (created?.trial_started) toast.success(t('dashboard.trial.started'), { duration: 6000 });
             }
             onSuccess();
         } catch (err: any) {

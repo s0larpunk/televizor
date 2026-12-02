@@ -44,10 +44,15 @@ class TelegramManager:
             # Note: session_string is passed from outside, which comes from DB via user_manager.get_session(..., instance_id)
             session = StringSession(self.session_string) if self.session_string else StringSession()
             
+            # Shown in the user's Telegram Settings > Devices; the library default
+            # looks like an unknown client, which reads as a hijack.
             self.client = TelegramClient(
                 session,
                 config.TELEGRAM_API_ID,
-                config.TELEGRAM_API_HASH
+                config.TELEGRAM_API_HASH,
+                device_model="Televizor",
+                system_version="televizor.click",
+                app_version="1.0",
             )
         return self.client
     
@@ -59,11 +64,11 @@ class TelegramManager:
 
     async def send_code(self, phone: str) -> Dict[str, any]:
         """Send authentication code to phone number."""
-        logger.info(f"Connecting to Telegram for {phone}...")
+        logger.info(f"Connecting to Telegram for ***{phone[-3:]}...")
         await self.ensure_connected()
         
         if await self.is_authenticated():
-            logger.info(f"User {phone} is already authenticated.")
+            logger.info(f"User ***{phone[-3:]} is already authenticated.")
             return {
                 "phone_code_hash": "ALREADY_AUTHENTICATED",
                 "phone": phone,
@@ -71,7 +76,7 @@ class TelegramManager:
             }
         
         try:
-            logger.info(f"Sending code request to {phone}...")
+            logger.info(f"Sending code request to ***{phone[-3:]}...")
             result = await self.client.send_code_request(phone)
             logger.info(f"Code sent successfully. Hash: {result.phone_code_hash}")
         except ConnectionError:
@@ -442,6 +447,12 @@ class TelegramManager:
                  
         return filters
     
+    async def log_out(self):
+        """End this session on Telegram's side, so it disappears from the user's Devices."""
+        await self.ensure_connected()
+        await self.client.log_out()
+        self._is_connected = False
+
     async def disconnect(self):
         """Disconnect the client."""
         if self.client and self.client.is_connected():

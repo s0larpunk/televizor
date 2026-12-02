@@ -10,10 +10,12 @@ const translations = { en, ru, fa, pt };
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     const { lang } = await params;
     const t = translations[lang as Locale] || translations.en;
+    const title = t.contact?.meta?.title;
+    const description = t.contact?.meta?.description;
 
     return {
-        title: t.contact?.meta?.title || "Contact Us - Televizor",
-        description: t.contact?.meta?.description || "Get in touch with the Televizor team.",
+        title: title || "Contact Us - Televizor",
+        description: description || "Get in touch with the Televizor team.",
         alternates: {
             canonical: `/${lang}/contact`,
             languages: {
@@ -21,8 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
                 'ru': '/ru/contact',
                 'fa': '/fa/contact',
                 'pt': '/pt/contact',
+                'x-default': '/en/contact',
             },
         },
+        openGraph: { title, description, url: `/${lang}/contact` },
     };
 }
 

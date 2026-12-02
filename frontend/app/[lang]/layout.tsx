@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
   return {
     title: {
-      default: 'Televizor — Telegram Feed Aggregator',
+      default: t.landing?.meta?.title || 'Televizor — Merge Telegram Channels into One Feed',
       template: '%s | Televizor',
     },
     description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds. Open source, privacy-first.",
@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
         'ru': '/ru',
         'fa': '/fa',
         'pt': '/pt',
+        'x-default': '/en',
       },
     },
     openGraph: {
@@ -121,19 +122,21 @@ export default async function RootLayout({
               name: 'Televizor',
               applicationCategory: 'UtilitiesApplication',
               operatingSystem: 'Web',
-              description: 'Open source Telegram feed aggregator. Combine multiple Telegram channels into a single chronological feed.',
+              description: 'Open source Telegram channel aggregator. Merges the Telegram channels you follow into one chronological feed by forwarding new posts into a channel you own. Logs in with your own Telegram account, needs no bot admin rights, and stores no messages.',
               url: 'https://televizor.click',
-              offers: {
-                '@type': 'Offer',
-                price: '0',
-                priceCurrency: 'EUR',
-                description: 'Free tier available',
-              },
+              inLanguage: ['en', 'ru', 'fa', 'pt'],
+              featureList: 'Merge Telegram channels into one feed; keyword and media filters; per-channel rate limits; forum topic selection; self-hostable',
+              offers: [
+                { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'EUR' },
+                { '@type': 'Offer', name: 'Premium Basic', price: '2', priceCurrency: 'EUR' },
+                { '@type': 'Offer', name: 'Premium Advanced', price: '3', priceCurrency: 'EUR' },
+              ],
               author: {
                 '@type': 'Organization',
                 name: 'Televizor',
                 url: 'https://televizor.click',
               },
+              sameAs: ['https://github.com/s0larpunk/televizor'],
               isAccessibleForFree: true,
               license: 'https://github.com/s0larpunk/televizor/blob/main/LICENSE',
             }),

@@ -26,6 +26,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: new Date(),
         changeFrequency: route.changeFrequency,
         priority: route.priority,
+        alternates: {
+          languages: Object.fromEntries(
+            [...locales, 'x-default'].map((l) => [l, `${baseUrl}/${l === 'x-default' ? 'en' : l}${route.path}`])
+          ),
+        },
       });
     }
   }

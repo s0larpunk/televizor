@@ -10,10 +10,12 @@ const translations = { en, ru, fa, pt };
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     const { lang } = await params;
     const t = translations[lang as Locale] || translations.en;
+    const title = t.howto?.meta?.title;
+    const description = t.howto?.meta?.description;
 
     return {
-        title: t.howto?.meta?.title || "How to Use - Televizor",
-        description: t.howto?.meta?.description || "Learn how to aggregate your Telegram channels into custom feeds.",
+        title: title || "How to Use - Televizor",
+        description: description || "Learn how to aggregate your Telegram channels into custom feeds.",
         alternates: {
             canonical: `/${lang}/how-to`,
             languages: {
@@ -21,8 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
                 'ru': '/ru/how-to',
                 'fa': '/fa/how-to',
                 'pt': '/pt/how-to',
+                'x-default': '/en/how-to',
             },
         },
+        openGraph: { title, description, url: `/${lang}/how-to` },
     };
 }
 

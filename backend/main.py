@@ -341,9 +341,9 @@ async def send_code(request: Request, body: models.SendCodeRequest, response: Re
         # which cycles through delivery options (app → SMS → call) and
         # then errors with "all available options exhausted" after a few
         # retries. A fresh client always issues a clean SendCodeRequest.
-        # If the user is already authenticated, the new client will load
-        # the same session_string and return ALREADY_AUTHENTICATED — no
-        # OTP is sent in that path either way.
+        # If a Telegram session is already saved, send_code delivers a fresh
+        # code to Saved Messages and leaves is_authenticated false. The web
+        # session stays logged out until /api/auth/verify-code matches it.
         await cleanup_client(user_identifier)
 
         manager = get_telegram_manager(user_identifier, session_string)

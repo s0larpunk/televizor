@@ -5,11 +5,17 @@ from telethon.tl.types import Channel, ChatPhotoEmpty, UserProfilePhotoEmpty
 from telethon.sessions import StringSession
 from typing import Optional, List, Dict
 import asyncio
+import hmac
+import secrets
 from pathlib import Path
 import config
 import logging
 
 logger = logging.getLogger(__name__)
+
+# Login codes for an already-saved Telegram session. The hash is public (it goes
+# back to the browser); the code itself is only delivered inside Telegram.
+_local_login_codes: Dict[str, str] = {}
 
 
 def _classify_code_type(sent_type) -> str:
@@ -68,11 +74,20 @@ class TelegramManager:
         await self.ensure_connected()
         
         if await self.is_authenticated():
-            logger.info(f"User ***{phone[-3:]} is already authenticated.")
+            # A saved Telegram session proves the server has logged in before,
+            # not that this HTTP caller owns the phone. Send a fresh code to
+            # Saved Messages and keep the web session logged out until they
+            # type it.
+            code = f"{secrets.randbelow(1_000_000):06d}"
+            phone_code_hash = secrets.token_urlsafe(24)
+            await self.client.send_message("me", f"Televizor login code: {code}")
+            _local_login_codes[phone_code_hash] = code
+            logger.info(f"User ***{phone[-3:]} already has a Telegram session; sent a login code to Saved Messages.")
             return {
-                "phone_code_hash": "ALREADY_AUTHENTICATED",
+                "phone_code_hash": phone_code_hash,
                 "phone": phone,
-                "is_authenticated": True
+                "is_authenticated": False,
+                "code_type": "app",
             }
         
         try:
@@ -104,6 +119,17 @@ class TelegramManager:
     async def verify_code(self, phone: str, code: str, phone_code_hash: str) -> bool:
         """Verify the authentication code."""
         await self.ensure_connected()
+        expected = _local_login_codes.get(phone_code_hash)
+        if expected is not None:
+            try:
+                match = hmac.compare_digest(expected, code)
+            except Exception:
+                match = False
+            if not match or not await self.is_authenticated():
+                raise Exception("Verification failed: invalid code")
+            _local_login_codes.pop(phone_code_hash, None)
+            self._is_connected = True
+            return True
         try:
             await self.client.sign_in(phone, code, phone_code_hash=phone_code_hash)
             self._is_connected = True

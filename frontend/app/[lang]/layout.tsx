@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       default: t.landing?.meta?.title || 'Televizor — Merge Telegram Channels into One Feed',
       template: '%s | Televizor',
     },
-    description: t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds. Open source, privacy-first.",
+    description: t.landing?.meta?.description || t.landing?.hero?.subtitle || "Aggregate your favorite Telegram channels into custom feeds. Open source, privacy-first.",
     metadataBase: new URL('https://televizor.click'),
     alternates: {
       canonical: `/${lang}`,

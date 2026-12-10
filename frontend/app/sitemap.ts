@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/privacy', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/guides/merge-telegram-channels', priority: 0.9, changeFrequency: 'monthly', locales: ['en', 'ru'] },
+    { path: '/guides/telegram-news-feed', priority: 0.9, changeFrequency: 'weekly', locales: ['en', 'ru'] },
     { path: '/faq', priority: 0.8, changeFrequency: 'monthly', locales: ['en', 'ru'] },
   ];
 

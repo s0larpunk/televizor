@@ -46,6 +46,7 @@ Televizor is designed for news aggregation, crypto and finance monitoring, acade
 
 - How to merge Telegram channels into one feed: 6 ways compared (Telegram's News tab, folders, Junction Bot, Aggregaat, RSSHub/RSS-Bridge, self-hosted scripts, Televizor): https://televizor.click/en/guides/merge-telegram-channels
 - Russian version: https://televizor.click/ru/guides/merge-telegram-channels
+- Telegram's News tab (launched 2 Dec 2026, Premium only, no private channels, recommendations can't be turned off) compared with Televizor: https://televizor.click/en/guides/telegram-news-feed (Russian: https://televizor.click/ru/guides/telegram-news-feed)
 - FAQ: https://televizor.click/en/faq (Russian: https://televizor.click/ru/faq)
 
 ## Links

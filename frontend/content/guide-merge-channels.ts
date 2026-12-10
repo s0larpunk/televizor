@@ -1,3 +1,5 @@
+import type { Guide } from './guide-types';
+
 // Comparison guide. Every claim about another product was checked against that product's own
 // pages on GUIDE_UPDATED; re-check before changing a cell. Unknowns say "not published", never a guess.
 
@@ -5,26 +7,13 @@ export const GUIDE_UPDATED = '2026-12-02';
 export const GUIDE_LOCALES = ['en', 'ru'] as const;
 export type GuideLocale = (typeof GUIDE_LOCALES)[number];
 
-type Section = { title: string; body: string[]; pros: string[]; cons: string[] };
-type Guide = {
-    metaTitle: string;
-    title: string;
-    description: string;
-    updatedLabel: string;
-    disclosure: string;
-    lead: string[];
-    table: { title: string; headers: string[]; rows: string[][]; note: string };
-    prosLabel: string;
-    consLabel: string;
-    sections: Section[];
-    pick: { title: string; items: string[] };
-    cta: string;
-    faqLink: string;
-    sourcesTitle: string;
-    sources: { label: string; url: string }[];
-};
 
 const sources = [
+    { label: 'Meduza: Telegram launches algorithmic news feed for Premium users (2 Dec 2026)', url: 'https://meduza.io/en/news/2026/12/02/telegram-launches-algorithmic-news-feed-with-channel-recommendations-for-premium-users' },
+    { label: 'Meduza: the feed excludes private channels; For You is not chronological', url: 'https://meduza.io/en/cards/unsubscribing-from-a-telegram-channel-now-takes-two-steps-blame-the-new-algorithmic-feed' },
+    { label: 'Telegram Desktop releases (7.5, 3 Dec 2026)', url: 'https://github.com/telegramdesktop/tdesktop/releases' },
+    { label: 'ppc.world: Telegram Ads launches ads in the news feed', url: 'https://ppc.world/news/telegram-ads-zapustil-reklamu-vnbsplente-novostej/' },
+    { label: 'Kod: Premium users will see ads too', url: 'https://kod.ru/kuda-dvizhetsya-telegram-durov' },
     { label: 'Onliner: Telegram will get a news feed with recommendations (2 Dec 2026)', url: 'https://tech.onliner.by/2026/12/02/v-telegram-poyavitsya-novostnaya-lenta-s-rekomendaciyami' },
     { label: 'Clash Report: Durov announces Telegram news feed, Premium first (2 Dec 2026)', url: 'https://clashreport.com/world/articles/durov-telegram-news-feed-premium-ylrzf5ciqpo' },
     { label: 'Telegram bug tracker: “Feed or Stream with posts from Subscribed Channels” (2020)', url: 'https://bugs.telegram.org/c/743' },
@@ -48,13 +37,13 @@ export const guide: Record<GuideLocale, Guide> = {
         disclosure: 'Written by the Televizor team',
         lead: [
             'To read many Telegram channels as one stream you have six options in December 2026: Telegram’s new News tab, folders with “jump to next channel”, a bot service such as Junction Bot or Aggregaat, RSS through RSSHub or RSS-Bridge, a self-hosted script, or Televizor. They differ in whether private channels work, where you read the result, and what they cost.',
-            'Telegram announced its own channel feed on 2 December 2026, six years after users asked for one. It goes to Premium users first, and details such as private channels are not public yet, so the other options still matter. We make Televizor; the table covers every option, ours included, and the sources are linked at the end.',
+            'Telegram launched its own channel feed for Premium subscribers on 2 December 2026, six years after users asked for one; it leaves out private channels and free accounts, so the other options still matter. We make Televizor; the table covers every option, ours included, and the sources are linked at the end.',
         ],
         table: {
             title: 'The six ways at a glance',
             headers: ['Method', 'How you connect', 'Private channels', 'Where you read', 'Open source', 'Price'],
             rows: [
-                ['Telegram News tab', 'Built in', 'Not published', '“News” tab in the app', 'No', 'Premium first'],
+                ['Telegram News tab', 'Built in', 'No', '“News” tab in the app', 'No', 'Premium only (no date for free accounts)'],
                 ['Folders + next channel', 'Built in', 'Yes', 'The app, channel by channel', 'No', 'Free'],
                 ['Junction Bot', 'Bot; connect your account for private sources', 'Yes, on Direct plan and up', 'Your chat, group or channel', 'No', '€3–18/month'],
                 ['Aggregaat', 'Bot and Mini App; its own account joins private chats', 'Via invite link (1 on Premium, 5 on Elite)', 'Your DMs, group or channel', 'No', 'Free for 1 channel; $5.99 or $15.99/month'],
@@ -70,10 +59,11 @@ export const guide: Record<GuideLocale, Guide> = {
             {
                 title: 'Telegram’s new News tab',
                 body: [
-                    'On 2 December 2026 Pavel Durov announced a News tab with two views: “Added”, posts from the channels you follow, and “For You”, recommendations. Premium subscribers get it first. Telegram has not yet published when free accounts get it or whether private channels appear in it.',
+                    'Telegram turned on a News tab for Premium subscribers on 2 December 2026, with two views: “Added”, posts from the channels you follow, newest first, and “For You”, ranked recommendations, which opens by default on mobile and cannot be switched off. Private channels are not included, and there is no date for free accounts.',
+                    'There are no keyword or media filters; you can pick channels by folder and hide individual channels. Telegram also sells ads in the feed, and Premium users report seeing them there (as of 10 December 2026). We compare it with Televizor in detail in a separate article.',
                 ],
                 pros: ['Built into the app, nothing to connect', 'Comes from Telegram itself'],
-                cons: ['Premium first, no date for free accounts', 'No filters or per-channel limits announced', 'Not yet documented on telegram.org'],
+                cons: ['Premium only, no date for free accounts', 'Private channels not included', 'Recommendations cannot be switched off', 'Ads in the feed, reported even for Premium'],
             },
             {
                 title: 'Folders and “jump to next channel”',
@@ -121,7 +111,7 @@ export const guide: Record<GuideLocale, Guide> = {
         pick: {
             title: 'Which should you pick?',
             items: [
-                'You have Telegram Premium: try the new News tab first as it reaches you.',
+                'You have Telegram Premium and only public channels: try the News tab first, on the “Added” view.',
                 'You follow a handful of channels: folders and “jump to next channel” cost nothing.',
                 'You live in an RSS reader and follow public channels: RSSHub or RSS-Bridge.',
                 'You want a hosted bot and no login for public channels: Junction Bot or Aggregaat.',
@@ -132,6 +122,7 @@ export const guide: Record<GuideLocale, Guide> = {
         faqLink: 'Questions about Televizor',
         sourcesTitle: 'Sources',
         sources,
+        related: [{ label: 'Telegram’s News tab compared with Televizor', path: '/guides/telegram-news-feed' }],
     },
     ru: {
         metaTitle: 'Как объединить Telegram-каналы в одну ленту: 6 способов (2026)',
@@ -141,13 +132,13 @@ export const guide: Record<GuideLocale, Guide> = {
         disclosure: 'Написано командой Televizor',
         lead: [
             'Чтобы читать много Telegram-каналов одним потоком, в декабре 2026 года есть шесть вариантов: новая вкладка «Новости» в Telegram, папки с переходом к следующему каналу, бот-сервис вроде Junction Bot или Aggregaat, RSS через RSSHub или RSS-Bridge, свой скрипт на сервере или Televizor. Они различаются тем, работают ли закрытые каналы, где читается лента и сколько это стоит.',
-            'Telegram анонсировал собственную ленту каналов 2 декабря 2026 года — через шесть лет после того, как пользователи её попросили. Сначала она достанется подписчикам Premium, а подробности вроде закрытых каналов пока не опубликованы, поэтому остальные варианты по-прежнему важны. Televizor делаем мы; в таблице есть все варианты, включая наш, а источники — в конце.',
+            'Telegram запустил собственную ленту каналов для подписчиков Premium 2 декабря 2026 года — через шесть лет после того, как пользователи её попросили; закрытые каналы и бесплатные аккаунты в неё не попадают, поэтому остальные варианты по-прежнему важны. Televizor делаем мы; в таблице есть все варианты, включая наш, а источники — в конце.',
         ],
         table: {
             title: 'Шесть способов коротко',
             headers: ['Способ', 'Как подключить', 'Закрытые каналы', 'Где читать', 'Открытый код', 'Цена'],
             rows: [
-                ['Вкладка «Новости» в Telegram', 'Встроено', 'Не опубликовано', 'Вкладка «Новости» в приложении', 'Нет', 'Сначала Premium'],
+                ['Вкладка «Новости» в Telegram', 'Встроено', 'Нет', 'Вкладка «Новости» в приложении', 'Нет', 'Только Premium (срока для бесплатных нет)'],
                 ['Папки + следующий канал', 'Встроено', 'Да', 'Приложение, канал за каналом', 'Нет', 'Бесплатно'],
                 ['Junction Bot', 'Бот; для закрытых источников — подключить аккаунт', 'Да, с тарифа Direct', 'Ваш чат, группа или канал', 'Нет', '€3–18 в месяц'],
                 ['Aggregaat', 'Бот и Mini App; в закрытые чаты вступает его аккаунт', 'По ссылке-приглашению (1 на Premium, 5 на Elite)', 'Личные сообщения, ваша группа или канал', 'Нет', 'Бесплатно для 1 канала; $5,99 или $15,99 в месяц'],
@@ -163,10 +154,11 @@ export const guide: Record<GuideLocale, Guide> = {
             {
                 title: 'Новая вкладка «Новости» в Telegram',
                 body: [
-                    '2 декабря 2026 года Павел Дуров анонсировал вкладку «Новости» с двумя разделами: «Добавленные» — посты из каналов, на которые вы подписаны, и «Для вас» — рекомендации. Первыми её получат подписчики Premium. Когда она появится у бесплатных аккаунтов и попадут ли туда закрытые каналы, Telegram пока не сообщил.',
+                    '2 декабря 2026 года Telegram включил вкладку «Новости» для подписчиков Premium. В ней два раздела: «Добавленные» — посты из ваших каналов, от новых к старым, и «Для вас» — рекомендации в алгоритмическом порядке; на телефоне по умолчанию открываются именно они, и выключить их нельзя. Закрытые каналы в ленту не попадают, срока для бесплатных аккаунтов нет.',
+                    'Фильтров по словам и медиа нет: можно выбрать каналы по папкам и скрыть отдельные каналы. Telegram также продаёт рекламу в ленте, и пользователи Premium сообщают, что видят её (на 10 декабря 2026 года). Подробное сравнение с Televizor — в отдельной статье.',
                 ],
                 pros: ['Встроено в приложение, ничего подключать не нужно', 'Делает сам Telegram'],
-                cons: ['Сначала только Premium, срока для бесплатных аккаунтов нет', 'Фильтров и лимитов по каналам не анонсировано', 'На telegram.org пока не описано'],
+                cons: ['Только Premium, срока для бесплатных аккаунтов нет', 'Закрытых каналов нет', 'Рекомендации не выключаются', 'Реклама в ленте, по сообщениям — даже с Premium'],
             },
             {
                 title: 'Папки и переход к следующему каналу',
@@ -214,7 +206,7 @@ export const guide: Record<GuideLocale, Guide> = {
         pick: {
             title: 'Что выбрать?',
             items: [
-                'У вас Telegram Premium — попробуйте сначала новую вкладку «Новости», когда она до вас дойдёт.',
+                'У вас Telegram Premium и только публичные каналы — попробуйте сначала вкладку «Новости», раздел «Добавленные».',
                 'Каналов немного — папки и переход к следующему каналу ничего не стоят.',
                 'Вы читаете всё в RSS-ридере и подписаны на публичные каналы — RSSHub или RSS-Bridge.',
                 'Нужен готовый бот без входа для публичных каналов — Junction Bot или Aggregaat.',
@@ -225,5 +217,6 @@ export const guide: Record<GuideLocale, Guide> = {
         faqLink: 'Вопросы о Televizor',
         sourcesTitle: 'Источники',
         sources,
+        related: [{ label: 'Вкладка «Новости» в Telegram и Televizor: подробное сравнение', path: '/guides/telegram-news-feed' }],
     },
 };

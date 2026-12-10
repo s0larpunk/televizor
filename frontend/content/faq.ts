@@ -33,7 +33,7 @@ export const faq: Record<FaqLocale, FaqContent> = {
             {
                 q: 'Does Telegram have a built-in combined feed of channels?',
                 a: [
-                    'Telegram announced one on 2 December 2026: a “News” tab whose “Added” view shows posts from the channels you follow. It goes to Premium users first, and Telegram has not published when free accounts get it or whether private channels are included.',
+                    'Since 2 December 2026 Telegram Premium subscribers have a “News” tab whose “Added” view shows posts from the public channels you follow, next to a “For You” view of recommendations that cannot be switched off. Free accounts do not have it yet, private channels are not included, and there are no keyword filters. Our comparison of the News tab and Televizor has the details.',
                     'Until it reaches you, the built-in options are folders and “jump to next unread channel”, which still show one channel at a time.',
                 ],
             },
@@ -130,7 +130,7 @@ export const faq: Record<FaqLocale, FaqContent> = {
             {
                 q: 'Есть ли в Telegram встроенная общая лента каналов?',
                 a: [
-                    'Telegram анонсировал её 2 декабря 2026 года: вкладка «Новости», где в разделе «Добавленные» собраны посты из каналов, на которые вы подписаны. Первыми её получат подписчики Premium; когда она появится у бесплатных аккаунтов и попадут ли туда закрытые каналы, Telegram не сообщил.',
+                    'С 2 декабря 2026 года у подписчиков Telegram Premium есть вкладка «Новости»: в разделе «Добавленные» — посты из публичных каналов, на которые вы подписаны, рядом раздел «Для вас» с рекомендациями, который не выключается. У бесплатных аккаунтов её пока нет, закрытые каналы туда не попадают, фильтров по словам нет. Подробности — в нашем сравнении вкладки «Новости» и Televizor.',
                     'Пока она до вас не дошла, встроенные варианты — папки и переход к следующему непрочитанному каналу, а они по-прежнему показывают каналы по одному.',
                 ],
             },

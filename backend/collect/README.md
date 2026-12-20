@@ -16,7 +16,7 @@ export COLLECT_ADVANCED_PRICE=3.50
 python collect_payment.py --create
 ```
 
-The price is an example in token units, independent of the Coinbase EUR price. No wallet key is needed. The bridge installs the external [Collect SDK](https://collect.stapleport.com/downloads/stapleport-collect-0.1.0.tgz) (0.1.0, marked UNLICENSED). Review its terms before use or redistribution. The SDK contacts Collect and the network RPC. Only a random channel and amount are sent for invoice creation along with public payment configuration. The account phone stays out of the bridge.
+The price is an example in token units, independent of the Coinbase EUR price. No wallet key is needed. The bridge installs the external [Collect SDK](https://github.com/ZWJKFLC/collect-downloads/releases/download/2026-12-20/stapleport-collect-0.1.0.tgz) (0.1.0, marked UNLICENSED). Review its terms before use or redistribution. The SDK contacts Collect and the network RPC. Only a random channel and amount are sent for invoice creation along with public payment configuration. The account phone stays out of the bridge.
 
 ## Operator steps
 

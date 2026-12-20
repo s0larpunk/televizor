@@ -26,3 +26,5 @@ The price is an example in token units, independent of the Coinbase EUR price. N
 4. For real BSC USDT (chain 56) explicitly set `COLLECT_NETWORK=bsc`, a separate ledger path, receiving address and USDT price. Only a verified paid result can grant access. Keep the network and treasury stable for outstanding invoices.
 
 Use one persistent private local ledger per deployment. It stores phone numbers and invoices. Protect its directory, backups and backend logs. Each invoice is claimed before calling UserManager. The ledger and application database have separate commits. If interrupted in `granting`, inspect account expiry, payment ID (`collect:` plus the ref) and audit records before manual recovery. Do not reset or replay a claim blindly. An interrupted creation may leave a `creating` record with no invoice shown. Reconcile it before issuing another invoice.
+
+Need help with setup or a test payment? Use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep keys, checkout links and customer details private.

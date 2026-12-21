@@ -75,7 +75,8 @@
       "upgradeToPremium": "Atualizar para Premium",
       "ERR_DESTINATION_DELETED": "Canal de destino excluído",
       "ERR_DESTINATION_UNREACHABLE": "O Telegram não aceita encaminhar para este destino. Edite o feed e escolha o destino novamente, ou selecione um canal.",
-      "ERR_SESSION_EXPIRED": "Pausado: o Telegram encerrou a sessão do Televizor. Entre de novo para retomar este feed."
+      "ERR_SESSION_EXPIRED": "Pausado: o Telegram encerrou a sessão do Televizor. Entre de novo para retomar este feed.",
+      "ERR_FILTERS_NEED_ADVANCED": "Os filtros exigem o Premium Advanced, por isso este feed não está encaminhando nada. Faça upgrade ou edite o feed e remova os filtros."
     },
     "trial": {
       "active": "Teste Premium Ativo",

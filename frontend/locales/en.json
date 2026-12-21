@@ -75,7 +75,8 @@
       "upgradeToPremium": "Upgrade to Premium",
       "ERR_DESTINATION_DELETED": "Destination channel deleted",
       "ERR_DESTINATION_UNREACHABLE": "Telegram won't accept posts to this destination. Edit the feed and pick the destination again, or choose a channel.",
-      "ERR_SESSION_EXPIRED": "Paused: Telegram ended Televizor's session. Log in again to resume this feed."
+      "ERR_SESSION_EXPIRED": "Paused: Telegram ended Televizor's session. Log in again to resume this feed.",
+      "ERR_FILTERS_NEED_ADVANCED": "Filters need Premium Advanced, so this feed isn't forwarding anything. Upgrade, or edit the feed and remove the filters."
     },
     "trial": {
       "active": "Premium Trial Active",

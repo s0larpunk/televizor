@@ -201,6 +201,51 @@ class FeedWorker:
             or getattr(reply_to, "reply_to_msg_id", None)
         )
 
+    @staticmethod
+    def _has_constraints(filters) -> bool:
+        """True if a filter config actually restricts anything. The dashboard saves an
+        all-empty filter object on many feeds; treating that as a filter silently dropped
+        every message for users without Premium Advanced."""
+        if not filters:
+            return False
+        return bool(
+            getattr(filters, "keywords_include", None) or getattr(filters, "keywords_exclude", None)
+            or getattr(filters, "has_image", None) is not None or getattr(filters, "has_video", None) is not None
+            or getattr(filters, "max_messages_per_hour", None) is not None
+            or getattr(filters, "max_messages_per_day", None) is not None
+        )
+
+    FILTERS_NEED_ADVANCED = "ERR_FILTERS_NEED_ADVANCED"
+
+    def _sync_filter_gate(self, feeds: list, is_advanced: bool) -> None:
+        """Feeds with real filters forward nothing without Premium Advanced (the handler
+        skips them). Say so on the feed instead of failing silently, and clear the flag
+        once the user upgrades or removes the filters. Never overwrites other errors."""
+        to_set, to_clear = [], []
+        for feed in feeds:
+            needs = self._has_constraints(feed.filters) or any(
+                self._has_constraints(sf) for sf in (feed.source_filters or {}).values()
+            )
+            current = getattr(feed, "error", None)
+            if needs and not is_advanced and not current:
+                to_set.append(feed.id)
+            elif current == self.FILTERS_NEED_ADVANCED and (is_advanced or not needs):
+                to_clear.append(feed.id)
+        if not (to_set or to_clear):
+            return
+        try:
+            with SessionLocal() as db:
+                if to_set:
+                    db.query(Feed).filter(Feed.id.in_(to_set), Feed.error.is_(None)).update(
+                        {"error": self.FILTERS_NEED_ADVANCED}, synchronize_session=False)
+                if to_clear:
+                    db.query(Feed).filter(Feed.id.in_(to_clear), Feed.error == self.FILTERS_NEED_ADVANCED).update(
+                        {"error": None}, synchronize_session=False)
+                db.commit()
+            logger.info(f"Filter gate: flagged {to_set}, cleared {to_clear}")
+        except Exception as e:
+            logger.error(f"Failed to update filter-gate errors: {e}")
+
     def _check_filters(self, message, filters) -> bool:
         """Check if message passes filters. Returns True if allowed."""
         if not filters:
@@ -310,6 +355,7 @@ class FeedWorker:
             
             # Handle Trial Expiry
             is_advanced = sub_status.tier in [SubscriptionTier.PREMIUM_ADVANCED, SubscriptionTier.PREMIUM, SubscriptionTier.TRIAL]
+            self._sync_filter_gate(feeds, is_advanced)
             
             if sub_status.is_expired:
                 # Find the one allowed feed (no filters)
@@ -481,7 +527,7 @@ class FeedWorker:
 
                         # 1. Check Source Filters & Limits
                         source_filter = feed.source_filters.get(source_channel_id) if feed.source_filters else None
-                        if source_filter:
+                        if self._has_constraints(source_filter):
                             if not is_advanced:
                                 continue
                             if not self._check_filters(event.message, source_filter):
@@ -490,7 +536,7 @@ class FeedWorker:
                                 continue
 
                         # 2. Check Global Filters & Limits
-                        if feed.filters:
+                        if self._has_constraints(feed.filters):
                             if not is_advanced:
                                 continue
                             if not self._check_filters(event.message, feed.filters):

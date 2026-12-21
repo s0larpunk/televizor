@@ -530,8 +530,8 @@
           "desc": "Every line is public on GitHub under GPLv3. Audit our claims, fork the code, or self-host the whole stack."
         },
         "sessionOnly": {
-          "title": "No password stored",
-          "desc": "You log in with the code Telegram sends to your Telegram app, like on any new device. If you use two-step verification, your password goes straight to Telegram and is never saved."
+          "title": "Straight about access",
+          "desc": "Sign-in works like the official Telegram app: your phone number, and the code arrives in Telegram, not SMS. Televizor then reads through a session tied to your account, over MTProto, the protocol the official apps use. That session can read everything your account can, private channels included. The code uses it for one job: reading the channels you pick and forwarding new posts into your private channel, and every line of that is on GitHub. If your account has two-step verification, sign-in can ask for that password too. If you would rather it never left your machine, self-host the whole stack."
         },
         "selfHost": {
           "title": "We don't ask channel owners for access",
@@ -579,7 +579,7 @@
         "unified": "One timeline. Everything in order.",
         "filter": "Keyword filters to cut the garbage",
         "group": "Group channels by topic",
-        "readonly": "Posts only into the feed channel you choose, nowhere else",
+        "readonly": "No recommendations, no Premium required",
         "existing": "Works with your existing Telegram account"
       }
     },

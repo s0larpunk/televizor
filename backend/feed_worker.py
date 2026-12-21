@@ -684,6 +684,12 @@ class FeedWorker:
                 logger.info(f"Successfully forwarded {msg_desc} from {source_chat_id} to {destination_channel_id}")
                 
         except (ChannelPrivateError, ChannelInvalidError, ValueError) as e:
+            # Telethon raises a bare ValueError("Request was unsuccessful N time(s)") when its
+            # retries on flood waits, slow mode or Telegram server errors run out. That is
+            # transient, not a deleted channel: drop this message but keep the feed running.
+            if isinstance(e, ValueError) and str(e).startswith("Request was unsuccessful"):
+                logger.warning(f"Forward to {destination_channel_id} failed after retries, message {message_id} dropped: {e}")
+                return
             # Handle deleted/inaccessible destination channel
             error_msg = f"Destination channel {destination_channel_id} inaccessible: {e}"
             logger.error(error_msg)

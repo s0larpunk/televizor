@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import time
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -25,6 +26,28 @@ def units(amount):
     if value <= 0:
         raise ValueError("Expected a positive price")
     return value
+
+
+def utc_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def eligible(user):
+    return bool(
+        user
+        and user.tier in ("free", "trial", "premium_advanced")
+        and not user.stripe_subscription_id
+        and not user.pending_downgrade_tier
+    )
+
+
+def account_state(user):
+    return json.dumps([
+        user.tier,
+        user.payment_method,
+        user.last_processed_payment_id,
+        user.expiry_date.isoformat() if user.expiry_date else None,
+    ])
 
 
 def sdk(network, treasury, operation, data):
@@ -61,15 +84,25 @@ class CollectPayment:
             ref TEXT PRIMARY KEY, phone TEXT NOT NULL, amount TEXT NOT NULL,
             invoice TEXT, state TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS collect_grants (
+            ref TEXT PRIMARY KEY REFERENCES invoices(ref), account_before TEXT NOT NULL,
+            claimed_at TEXT NOT NULL, expected_expiry TEXT, completed_at TEXT
+        )""")
 
     def eligible(self, phone):
-        user = self.users.get_user_by_phone(phone)
-        return bool(
-            user
-            and user.tier in ("free", "trial", "premium_advanced")
-            and not user.stripe_subscription_id
-            and not user.pending_downgrade_tier
-        )
+        return eligible(self.users.get_user_by_phone(phone))
+
+    def pending_grants(self):
+        return [
+            {"ref": ref, "claimed_at": claimed, "phase": phase}
+            for ref, claimed, phase in self.db.execute("""
+                SELECT i.ref, g.claimed_at,
+                    CASE WHEN g.ref IS NULL THEN 'legacy'
+                         WHEN g.expected_expiry IS NULL THEN 'prepared'
+                         ELSE 'dispatched' END
+                FROM invoices i LEFT JOIN collect_grants g ON g.ref=i.ref
+                WHERE i.state='granting' ORDER BY g.claimed_at, i.ref""")
+        ]
 
     def validate(self, ref, amount, invoice):
         market = invoice["chainId"], invoice["symbol"], invoice["token"].lower()
@@ -142,10 +175,12 @@ class CollectPayment:
         if not row:
             raise ValueError("Unknown reference")
         phone, amount, saved, state = row
-        if state not in ("pending", "confirming"):
+        if state not in ("pending", "confirming", "granting"):
             return state
         invoice = json.loads(saved)
         self.validate(ref, amount, invoice)
+        if state == "granting":
+            return self.resume_grant(ref, phone)
         check = self.call(self.network, self.treasury, "checkOrder", invoice)
         status = check["status"]
         late = invoice["expiresAt"] <= time.time() * 1000
@@ -161,9 +196,9 @@ class CollectPayment:
             and check.get("paymentObserved") is True
             and check.get("received") == str(int(invoice["baseline"]) + units(amount))
             and self.network == "bsc"
-            and self.eligible(phone)
         ):
-            target = "granting"
+            user = self.users.get_user_by_phone(phone)
+            target = "granting" if eligible(user) else "review"
         elif late or status == "expired":
             target = "expired" if late and empty and status == "expired" else "review"
         elif status in ("pending", "confirming") and check["paid"] is False:
@@ -171,6 +206,13 @@ class CollectPayment:
         else:
             target = "review"
         with self.db:
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            if target == "granting" and self.db.execute(
+                "SELECT 1 FROM invoices WHERE phone=? AND ref<>? AND state='granting'",
+                (phone, ref),
+            ).fetchone():
+                target = "review"
             claimed = self.db.execute(
                 """UPDATE invoices SET state=CASE
                        WHEN state='confirming' AND ?='expired' THEN 'review'
@@ -183,22 +225,69 @@ class CollectPayment:
                 return self.db.execute(
                     "SELECT state FROM invoices WHERE ref=?", (ref,)
                 ).fetchone()[0]
-        if not claimed:
-            return "already claimed"
+            if not claimed:
+                return "already claimed"
+            self.db.execute(
+                "INSERT INTO collect_grants(ref, account_before, claimed_at) VALUES(?,?,?)",
+                (ref, account_state(user), utc_now().isoformat()),
+            )
+        return self.resume_grant(ref, phone)
+
+    def resume_grant(self, ref, phone):
+        if self.network != "bsc":
+            raise ValueError("Test invoices cannot grant access")
+        task = self.db.execute(
+            "SELECT account_before, expected_expiry FROM collect_grants WHERE ref=?", (ref,)
+        ).fetchone()
         payment_id = "collect:" + ref
-        self.users.upgrade_to_premium(
-            phone,
-            payment_method="collect",
-            tier="premium_advanced",
-            duration_days=30,
-            payment_id=payment_id,
-        )
         user = self.users.get_user_by_phone(phone)
-        if not user or user.last_processed_payment_id != payment_id:
+        if task and task[1] is None:
+            if (not eligible(user) or account_state(user) != task[0]
+                    or user.last_processed_payment_id == payment_id):
+                return "granting"
+            now = utc_now()
+            expected = max(user.expiry_date or now, now) + timedelta(days=30)
+            with self.db:
+                claimed = self.db.execute(
+                    """UPDATE collect_grants SET expected_expiry=?
+                       WHERE ref=? AND expected_expiry IS NULL
+                         AND EXISTS (SELECT 1 FROM invoices
+                                     WHERE ref=? AND phone=? AND state='granting')""",
+                    (expected.isoformat(), ref, ref, phone),
+                ).rowcount
+            if not claimed:
+                return "already claimed"
+            self.users.upgrade_to_premium(
+                phone,
+                payment_method="collect",
+                tier="premium_advanced",
+                duration_days=30,
+                payment_id=payment_id,
+            )
+            user = self.users.get_user_by_phone(phone)
+        else:
+            expected = datetime.fromisoformat(task[1]) if task else utc_now()
+        if not (
+            user and user.last_processed_payment_id == payment_id
+            and user.payment_method == "collect" and user.tier == "premium_advanced"
+            and user.expiry_date and user.expiry_date >= expected
+        ):
             return "granting"
         with self.db:
-            self.db.execute("UPDATE invoices SET state='granted' WHERE ref=?", (ref,))
-        return "granted"
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            changed = self.db.execute(
+                """UPDATE invoices SET state='granted'
+                   WHERE ref=? AND phone=? AND state='granting'""", (ref, phone)
+            )
+            if changed.rowcount:
+                self.db.execute(
+                    "UPDATE collect_grants SET completed_at=? WHERE ref=?",
+                    (utc_now().isoformat(), ref),
+                )
+            return self.db.execute(
+                "SELECT state FROM invoices WHERE ref=?", (ref,)
+            ).fetchone()[0]
 
 
 def main():
@@ -206,6 +295,7 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--create", action="store_true")
     action.add_argument("--settle", metavar="REF")
+    action.add_argument("--pending-grants", action="store_true")
     args = parser.parse_args()
     from user_manager import UserManager
 
@@ -221,10 +311,16 @@ def main():
             os.environ["COLLECT_TREASURY"],
         )
         if args.create:
-            phone = getpass.getpass("Account phone: ")
+            from utils import hash_phone
+
+            phone = getpass.getpass("Account phone or stored account ID: ").replace(" ", "")
+            if re.fullmatch(r"\+[0-9]+", phone):
+                phone = hash_phone(phone)
             print(
                 json.dumps(payments.create(phone, os.environ["COLLECT_ADVANCED_PRICE"]))
             )
+        elif args.pending_grants:
+            print(json.dumps(payments.pending_grants()))
         else:
             print(payments.settle(args.settle))
 

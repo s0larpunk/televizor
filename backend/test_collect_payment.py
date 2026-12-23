@@ -1,13 +1,19 @@
 import json
+import os
 import sqlite3
 import subprocess
+import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import quote
 
-from collect_payment import CollectPayment, MARKETS, units
+from collect_payment import CollectPayment, MARKETS, main, units, utc_now
 
 
 class Payments(unittest.TestCase):
@@ -16,7 +22,8 @@ class Payments(unittest.TestCase):
         self.addCleanup(self.db.close)
         self.users = Mock()
         self.user = SimpleNamespace(
-            tier="free", stripe_subscription_id=None, pending_downgrade_tier=None
+            tier="free", stripe_subscription_id=None, pending_downgrade_tier=None,
+            last_processed_payment_id=None, payment_method=None, expiry_date=None,
         )
         self.users.get_user_by_phone.return_value = self.user
         self.users.upgrade_to_premium.side_effect = self.grant
@@ -27,6 +34,12 @@ class Payments(unittest.TestCase):
         self.pay = CollectPayment(self.db, self.users, "bsc", self.treasury, self.call)
 
     def grant(self, phone, **kwargs):
+        now = utc_now()
+        self.user.tier = kwargs["tier"]
+        self.user.payment_method = kwargs["payment_method"]
+        self.user.expiry_date = max(self.user.expiry_date or now, now) + timedelta(
+            days=kwargs["duration_days"]
+        )
         self.user.last_processed_payment_id = kwargs["payment_id"]
 
     def call(self, network, treasury, operation, data):
@@ -89,7 +102,136 @@ class Payments(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             self.pay.settle(ref)
         self.assertEqual(self.pay.settle(ref), "granting")
+        self.assertEqual(self.pay.pending_grants()[0]["phase"], "dispatched")
+        with self.assertRaisesRegex(ValueError, "granting"):
+            self.create()
         self.users.upgrade_to_premium.assert_called_once()
+
+    def test_restart_reconciles_committed_grant_without_another_renewal(self):
+        self.user.tier = "premium_advanced"
+        original = self.user.expiry_date = utc_now() + timedelta(days=8)
+        ref = self.create()
+
+        def interrupted(*args, **kwargs):
+            self.grant(*args, **kwargs)
+            raise TimeoutError
+
+        self.users.upgrade_to_premium.side_effect = interrupted
+        with self.assertRaises(TimeoutError):
+            self.pay.settle(ref)
+        restarted = CollectPayment(self.db, self.users, "bsc", self.treasury, Mock())
+        for _ in range(2):
+            self.assertEqual(restarted.settle(ref), "granted")
+        self.assertEqual(self.user.expiry_date, original + timedelta(days=30))
+        self.assertEqual(restarted.pending_grants(), [])
+        restarted.call.assert_not_called()
+        self.users.upgrade_to_premium.assert_called_once()
+
+    def test_wrong_expiry_tier_method_or_later_payment_keeps_hold(self):
+        ref = self.create()
+        self.users.upgrade_to_premium.side_effect = None
+        self.assertEqual(self.pay.settle(ref), "granting")
+        self.user.tier = "premium_advanced"
+        self.user.payment_method = "collect"
+        self.user.last_processed_payment_id = "collect:" + ref
+        self.user.expiry_date = utc_now() + timedelta(days=31)
+        for field, value in (
+            ("tier", "premium_basic"), ("payment_method", "stripe"),
+            ("last_processed_payment_id", "stripe:another"),
+            ("expiry_date", utc_now() + timedelta(days=1)), ("expiry_date", None),
+        ):
+            with self.subTest(field=field), patch.object(self.user, field, value):
+                self.assertEqual(self.pay.settle(ref), "granting")
+        self.assertEqual(self.pay.settle(ref), "granted")
+        self.users.upgrade_to_premium.assert_called_once()
+
+    def test_legacy_claim_is_never_redispatched(self):
+        ref = self.create()
+        with self.db:
+            self.db.execute("UPDATE invoices SET state='granting'")
+            self.db.execute("DROP TABLE collect_grants")
+        restarted = CollectPayment(self.db, self.users, "bsc", self.treasury, self.call)
+        self.assertEqual(restarted.pending_grants()[0]["phase"], "legacy")
+        self.assertEqual(restarted.settle(ref), "granting")
+        self.grant("private-phone", tier="premium_advanced", duration_days=30,
+                   payment_method="collect", payment_id="collect:" + ref)
+        self.assertEqual(restarted.settle(ref), "granted")
+        self.users.upgrade_to_premium.assert_not_called()
+
+    def test_prepared_claim_rechecks_account_and_network_before_issuance(self):
+        ref = self.create()
+        with patch.object(self.pay, "resume_grant", side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                self.pay.settle(ref)
+        self.assertEqual(self.pay.pending_grants()[0]["phase"], "prepared")
+        for network, treasury in (("sp-testnet", self.treasury), ("bsc", "other")):
+            with self.assertRaises(ValueError):
+                CollectPayment(self.db, self.users, network, treasury, self.call).settle(ref)
+        for field, value in (("stripe_subscription_id", "active"),
+                             ("last_processed_payment_id", "other"),
+                             ("expiry_date", utc_now() + timedelta(days=5))):
+            with self.subTest(field=field), patch.object(self.user, field, value):
+                self.assertEqual(self.pay.settle(ref), "granting")
+        self.users.upgrade_to_premium.assert_not_called()
+        self.assertEqual(self.pay.settle(ref), "granted")
+        self.users.upgrade_to_premium.assert_called_once()
+
+    def test_two_workers_resume_prepared_grant_once(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "payments.db"
+            db = sqlite3.connect(path)
+            payments = CollectPayment(db, self.users, "bsc", self.treasury, self.call)
+            ref = payments.create("private-phone", "3.10")["ref"]
+            with patch.object(payments, "resume_grant", side_effect=RuntimeError):
+                with self.assertRaises(RuntimeError):
+                    payments.settle(ref)
+            db.close()
+            gate = Barrier(2)
+
+            def worker(_):
+                connection = sqlite3.connect(path)
+                try:
+                    pay = CollectPayment(connection, self.users, "bsc", self.treasury, self.call)
+                    gate.wait(timeout=5)
+                    return pay.settle(ref)
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(2) as pool:
+                self.assertIn("granted", list(pool.map(worker, range(2))))
+            self.users.upgrade_to_premium.assert_called_once()
+
+    def test_task_persistence_failure_rolls_back_payment_claim(self):
+        ref = self.create()
+        self.db.execute("""CREATE TRIGGER abort_task BEFORE INSERT ON collect_grants
+            BEGIN SELECT RAISE(ABORT, 'failed'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.pay.settle(ref)
+        self.assertEqual(self.db.execute("SELECT state FROM invoices").fetchone()[0], "pending")
+        self.users.upgrade_to_premium.assert_not_called()
+
+    def test_operator_create_uses_login_account_key(self):
+        hash_phone = Mock(return_value="stored-account-id")
+        modules = {
+            "user_manager": SimpleNamespace(UserManager=Mock(return_value=self.users)),
+            "utils": SimpleNamespace(hash_phone=hash_phone),
+        }
+        with TemporaryDirectory() as directory:
+            config = {
+                "COLLECT_LEDGER": str(Path(directory) / "ledger.db"),
+                "COLLECT_TREASURY": self.treasury,
+                "COLLECT_NETWORK": "bsc",
+                "COLLECT_ADVANCED_PRICE": "3.10",
+            }
+            with (patch.dict(os.environ, config), patch.dict(sys.modules, modules), patch("os.umask"),
+                  patch.object(sys, "argv", ["collect_payment.py", "--create"]),
+                  patch("builtins.print"), patch.object(CollectPayment, "create") as create,
+                  patch("getpass.getpass", side_effect=["+12 345", "stored-account-id"])):
+                create.return_value = {"ref": "local"}
+                for _ in range(2):
+                    main()
+                    create.assert_called_with("stored-account-id", "3.10")
+        hash_phone.assert_called_once_with("+12345")
 
     def test_reject_wrong_terms(self):
         ref = self.create()

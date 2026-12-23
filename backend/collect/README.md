@@ -16,14 +16,21 @@ export COLLECT_ADVANCED_PRICE=3.50
 python collect_payment.py --create
 ```
 
-The price is an example in token units, independent of the Coinbase EUR price. No wallet key is needed. The bridge installs the external [Collect SDK](https://github.com/ZWJKFLC/collect-downloads/releases/download/2026-12-20/stapleport-collect-0.1.0.tgz) (0.1.0, marked UNLICENSED). Review its terms before use or redistribution. The SDK contacts Collect and the network RPC. Only a random channel and amount are sent for invoice creation along with public payment configuration. The account phone stays out of the bridge.
+The price is an example in token units, independent of the Coinbase EUR price. No wallet key is needed. The bridge installs the external [Collect SDK](https://github.com/ZWJKFLC/collect-downloads/releases/download/2026-12-23/stapleport-collect-0.1.3.tgz) (0.1.3, marked UNLICENSED). Review its terms before use or redistribution. The SDK contacts Collect and the network RPC. Only a random channel and amount are sent for invoice creation along with public payment configuration. The account phone stays out of the bridge.
+
+## Upgrading an existing installation
+
+Pause invoice creation while upgrading all operator hosts. Back up the private ledger and keep its existing path, network and treasury. From `backend/`, run `npm ci --prefix collect --ignore-scripts` to install the locked SDK 0.1.3, then run `python -m unittest test_collect_payment`. The tests use simulated network replies. No database migration is needed. Do not mix old and new copies of the operator tool on a shared ledger.
+
+Earlier versions did not save partial payment observations and could create several invoices for the same account. Reconcile any outstanding references with the customer and payment records before offering another invoice. A later zero reading cannot establish that a previously reported transfer failed.
 
 ## Operator steps
 
 1. Confirm the customer account and enter its phone at the hidden prompt. Use existing free, trial or Advanced accounts only. Basic upgrades, scheduled downgrades and accounts with a Stripe subscription ID are excluded. Avoid simultaneous purchases or plan edits for the same account.
 2. Keep the returned ref locally. Show the customer the exact amount, address, token, symbol, chain ID and expiry (Unix milliseconds). Test with USDSP on chain 78756 first. Test payments always require review and never grant access.
-3. Run `python collect_payment.py --settle REF` using the saved ref. Check promptly, before expiry. Retry a pending check on the same invoice. Never ask for a second payment on a timeout. Review expired, late, partial or excess transfers manually. There is no background polling or automatic refund.
-4. For real BSC USDT (chain 56) explicitly set `COLLECT_NETWORK=bsc`, a separate ledger path, receiving address and USDT price. Only a verified paid result can grant access. Keep the network and treasury stable for outstanding invoices.
+3. Run `python collect_payment.py --settle REF` using the saved ref. Check promptly, before expiry. Retry checks for `pending`, `confirming` or an error on the same invoice. A receipt seen by either source, including a partial transfer, keeps the invoice on hold even if the other source fails or a later read returns zero. Never request another transfer while checking. There is no background polling or automatic refund.
+4. If `--create` reports an existing invoice, use its reference for verification. Only `granted` or a verified empty `expired` invoice allows another purchase. For `review`, reconcile the account and transaction manually. Test payments, late or excess receipts and unresolved partial payments at expiry require review. Do not switch ledgers or clear a pending claim to bypass this check.
+5. For real BSC USDT (chain 56) explicitly set `COLLECT_NETWORK=bsc`, a separate ledger path, receiving address and USDT price. Only a verified, exact increase over the saved baseline before expiry can grant access. Keep the network and treasury stable for outstanding invoices.
 
 Use one persistent private local ledger per deployment. It stores phone numbers and invoices. Protect its directory, backups and backend logs. Each invoice is claimed before calling UserManager. The ledger and application database have separate commits. If interrupted in `granting`, inspect account expiry, payment ID (`collect:` plus the ref) and audit records before manual recovery. Do not reset or replay a claim blindly. An interrupted creation may leave a `creating` record with no invoice shown. Reconcile it before issuing another invoice.
 

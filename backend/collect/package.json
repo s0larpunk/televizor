@@ -1,0 +1,8 @@
+{
+  "name": "televizor-collect-bridge",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@stapleport/collect": "https://github.com/ZWJKFLC/collect-downloads/releases/download/2026-12-23/stapleport-collect-0.1.3.tgz"
+  }
+}

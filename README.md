@@ -61,6 +61,8 @@ Yearly plans available at 20% discount. 3-day free trial, no card required.
 
 **Payment methods:** Stripe, T-Bank, Telegram Stars, Crypto (Coinbase).
 
+Self-hosters can also use the optional [operator checkout for Premium Advanced](backend/collect/README.md) for one-time BSC USDT payments.
+
 ## Self-Hosting
 
 Runs on any machine with Docker and Docker Compose v2 (Linux server, macOS, Windows/WSL). Compose starts four containers: PostgreSQL, Redis, the FastAPI backend, and the Next.js frontend.
